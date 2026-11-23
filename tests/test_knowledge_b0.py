@@ -169,3 +169,76 @@ def test_split_respects_headings():
     texts = " ".join(c["text"] for c in chunks)
     assert "EV Boost" in texts
     assert any("Boost" in (c.get("heading") or "") or "Boost" in c["text"] for c in chunks)
+
+
+def test_query_for_turn_prefers_learner_and_skips_bulky_gap():
+    from knowledge.turn_evidence import query_for_turn
+    state = {
+        "active_session": {
+            "subject_id": "ems",
+            "focus_mode": {"id": "ev_boost", "label": "EV Boost"},
+            "open_threads": [{
+                "status": "open",
+                "q": "Wat is voor jou het verschil tussen gewone eco en EV Boost in één zin?",
+                "gap_card": {
+                    "key": "Clarify the direction of energy flow in EV Boost mode. EV Boost involves discharging packs to a set remainder, not charging.",
+                    "target": "boost discharge",
+                },
+            }],
+        }
+    }
+    q = query_for_turn(state, "Bij EV Boost mag de auto laden zonder zon zolang de packs boven de reserve zitten.")
+    assert "EV Boost" in q
+    assert "laden zonder zon" in q or "reserve" in q
+    # bulky English key should not dominate
+    assert "Clarify the direction" not in q
+    assert q.index("EV Boost") < q.index("ems") if "ems" in q else True
+
+
+def test_structural_rank_prefers_prose_over_mermaid():
+    from knowledge.chunking import structural_rank_bonus
+    prose = (
+        "Mode Alpha without external feed discharges the packs down to the "
+        "configured remainder. Charging the vehicle from packs is intentional."
+    )
+    diagram = """## Mode Alpha example
+```mermaid
+xychart-beta
+    title "example"
+    x-axis ["a", "b"]
+    y-axis "kW" 0 --> 5
+    line "doel" [4.0, 2.0]
+```
+"""
+    assert structural_rank_bonus(prose) > structural_rank_bonus(diagram)
+
+
+def test_search_prefers_definition_over_diagram_chunk(tmp_path, monkeypatch):
+    """Synthetic doc: definition + mermaid; query must surface the definition."""
+    import knowledge.local_docs as ld
+    root = tmp_path / "docs"
+    root.mkdir()
+    body = """# Gadget mode
+
+## Rules
+
+Gadget mode without external feed discharges the packs to the set remainder. It does not require solar production.
+
+## Example chart
+
+```mermaid
+xychart-beta
+title Gadget example
+x-axis [a, b, c]
+line packs [1, 2, 3]
+```
+
+At 09:15 the pack still outputs 2500 W in the gadget example.
+"""
+    (root / "gadget.md").write_text(body, encoding="utf-8")
+    monkeypatch.setenv("TUTOR_KNOWLEDGE_DIR", str(root))
+    hits = ld.search_local("Gadget mode without external feed packs", limit=2)
+    assert hits, "expected at least one hit"
+    joined = " ".join(h.get("text") or "" for h in hits).lower()
+    assert "discharges" in joined or "remainder" in joined
+    assert "```" not in (hits[0].get("text") or "")

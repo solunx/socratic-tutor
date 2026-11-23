@@ -5,6 +5,8 @@ Pure Python rules (no LLM). tutor.suggest_next_activity re-exports this.
 """
 from __future__ import annotations
 
+import re
+
 from datetime import datetime
 
 DIMENSIONS = [
@@ -143,8 +145,14 @@ def _suggest_next_activity_core(state):
                 active.update(learner_correction=False, force_scaffold=False, must_advance=False,
                               confused_by_tutor=False)
             else:
-                active.update(learner_correction=True, force_scaffold=True, must_advance=False,
-                              confused_by_tutor=False)
+                # Follow their thread; do not keep re-asking the old gap probe
+                active.update(
+                    learner_correction=True,
+                    force_scaffold=True,
+                    must_advance=True,
+                    confused_by_tutor=False,
+                    off_target_streak=int(active.get("off_target_streak") or 0) + 1,
+                )
         elif intent == "answer":
             # Learner is answering, not asking: drop help/confusion/correction leftovers
             active.update(confused_by_tutor=False, learner_correction=False)
@@ -322,23 +330,30 @@ def _suggest_next_activity_core(state):
         focus_q = (ot or {}).get("q") if ot else None
         if ot and isinstance(ot.get("gap_card"), dict):
             ot["gap_card"]["status"] = "disputed"
+        # Do NOT re-inject the old open_thread_q as the only allowed next question:
+        # that caused the model to ignore valid challenges and re-ask the previous probe
+        # (sim: mode challenge → back to eco-reserve vs boost-keep).
         return {
             "activity": "EXPLANATION",
             "concept_id": cid,
             "subject_id": sid,
             "reason": (
-                "LEARNER CORRECTION / challenges_tutor: they dispute a tutor claim. "
-                "If they are right, concede clearly and do not re-assert the wrong claim. "
-                "If unsure, say so. Then continue only on the unresolved gap — "
-                "simplify it; do not switch topic. No invented comparative facts."
-                + (f" | UNRESOLVED: {focus_q[:120]}" if focus_q else "")
+                "LEARNER CORRECTION / challenges_tutor: they dispute a tutor claim or the current framing. "
+                "FIRST sentence: address THEIR point specifically — concede if they are right, or briefly "
+                "correct if the objection is wrong. "
+                "Do NOT ignore the challenge and re-ask or rephrase your previous question. "
+                "If they distinguish modes or rules, the next question MUST stay on that distinction "
+                "(build on what they just said). "
+                "One short question only; no invented comparative facts."
+                + (f" | Prior gap (do not re-ask verbatim): {focus_q[:100]}" if focus_q else "")
                 + _gap_epistemic_note(ot)
             ),
             "force": True,
             "scaffold": True,
-            "open_thread_q": focus_q,
+            "open_thread_q": None,
             "learner_correction": True,
             "learner_signal": "challenges_tutor",
+            "must_follow_learner": True,
         }
 
     # 0a0b) Learner found the tutor confusing — repair the question, same gap
@@ -716,7 +731,67 @@ FSRS_MIN_STABILITY = 0.1
 
 
 _JUDGE_HEAD = "JUDGE (impartial, for THIS turn; do not contradict it): "
-_JUDGE_TAIL = " Open with approval ('right', 'good') ONLY when the verdict is CORRECT; never use 'you are right' to mean 'I made a mistake' (write 'my mistake')."
+_JUDGE_TAIL = (
+    " Open with approval ('right', 'good', 'dat klopt', 'juist') ONLY when the verdict is CORRECT. "
+    "If the verdict is INCORRECT or UNCERTAIN, the FIRST sentence must NOT affirm the learner "
+    "(forbidden openers: 'dat klopt', 'juist', 'goed,', 'that's right', 'correct,'). "
+    "For INCORRECT, start by saying the claim does not hold. "
+    "Never use 'you are right' to mean 'I made a mistake' (write 'my mistake')."
+)
+
+# Surface-form contract: model may still open with approval; Python strips it when the
+# judge did not authorize affirmation. Domain-agnostic (NL + EN openers only).
+_APPROVAL_OPEN_RE = re.compile(
+    r"(?is)^\s*(?:dat klopt\b|juist\b|goed\b|"
+    r"that'?s right\b|that is right\b|that is correct\b|correct\b|"
+    r"you'?re right\b|you are right\b|je hebt gelijk\b)"
+)
+
+
+def approval_allowed(judge, *, soft_incorrect=False):
+    """Whether the tutor may open with an approval phrase this turn."""
+    if soft_incorrect:
+        return False
+    if not isinstance(judge, dict) or not judge:
+        return True  # no judge this turn → do not rewrite
+    claim = str(judge.get("claim") or "").lower()
+    if claim == "false":
+        return False
+    v = str(judge.get("verdict") or "").lower()
+    if v == "correct":
+        return True
+    if v == "partial":
+        return True  # may affirm the solid part
+    # off_target / uncertain / incorrect: no "Dat klopt"-style opener.
+    # off_target may still praise substance in later clauses; the forbidden
+    # openers are the ones that teach a wrong claim when claim was mislabeled.
+    return False
+
+
+def scrub_false_approval(text, judge, *, soft_incorrect=False):
+    """
+    If the reply opens with approval while the judge forbids it, replace the first
+    sentence with a neutral non-affirmation. Returns (new_text, did_scrub).
+    """
+    t = (text or "").strip()
+    if not t or approval_allowed(judge, soft_incorrect=soft_incorrect):
+        return t, False
+    if not _APPROVAL_OPEN_RE.match(t):
+        return t, False
+    end = len(t)
+    for i, c in enumerate(t):
+        if c in ".!?" and i >= 12:
+            end = i + 1
+            break
+    rest = t[end:].lstrip()
+    v = str((judge or {}).get("verdict") or "").lower()
+    claim = str((judge or {}).get("claim") or "").lower()
+    if v == "incorrect" or claim == "false" or soft_incorrect:
+        opener = "Die bewering houdt zo niet stand volgens de bron. "
+    else:
+        opener = "Dat kan ik op basis van de bron niet bevestigen. "
+    out = (opener + rest).strip() if rest else opener.strip()
+    return out, True
 
 
 def judge_directive(j):
@@ -732,16 +807,18 @@ def judge_directive(j):
         return (_JUDGE_HEAD + f"PARTIAL ({why}). Missing: {miss or 'see reason'}. FIRST sentence: say what is right. Then ask "
                 "ONLY for the missing piece WITHOUT stating it." + _JUDGE_TAIL)
     if v == "incorrect":
-        return (_JUDGE_HEAD + f"the answer does NOT hold under the premises ({why}). FIRST sentence: say plainly that it does "
-                "not hold and give the reason in one clause; then ask ONE counter-case question; do not lecture." + _JUDGE_TAIL)
+        return (_JUDGE_HEAD + f"the answer does NOT hold under the premises ({why}). "
+                "FIRST sentence: REJECT the claim plainly (never 'dat klopt' / 'that's right'). "
+                "One clause of reason from the evidence; then ONE counter-case question; do not lecture."
+                + _JUDGE_TAIL)
     if v == "uncertain":
         return (_JUDGE_HEAD + f"UNCERTAIN ({why}). Do not call the answer right or wrong. Ask how they arrived at it."
                 + _JUDGE_TAIL)
     if v == "off_target":
         return (_JUDGE_HEAD + f"the learner's statement is TRUE ({why}) but it does not answer your question. FIRST sentence: "
-                "confirm it specifically (say what exactly they got right). Then connect it to your question in ONE step: ask a "
-                "question that builds on THEIR statement. Do NOT repeat or rephrase your previous question; it is not a missing "
-                "piece and not a mistake." + _JUDGE_TAIL)
+                "confirm the substance of what they got right (accept paraphrases of the same mechanism; do not reject on "
+                "synonyms). Then ONE question that builds on THEIR statement. Do NOT repeat or rephrase your previous "
+                "question; it is not a missing piece and not a mistake." + _JUDGE_TAIL)
     return ""
 
 

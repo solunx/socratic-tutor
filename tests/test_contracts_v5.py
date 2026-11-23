@@ -206,7 +206,7 @@ def test_concede_turn_with_a_bare_duplicate(scripted_llm):
     script = lambda: {"classify": classify("challenges_tutor", "correct"), "main": main_result(T7),
                       "repair": {"response": CONCEDE_TEXT}}
     res, st, llm = run(scripted_llm, script(), msg=CHALLENGE, conv=[dict(m) for m in conv], draft=T7)
-    assert llm.roles() == ["classify", "main", "repair"] and res["response"] == CONCEDE_TEXT
+    assert llm.roles() == ["classify", "judge", "main", "repair"] and res["response"] == CONCEDE_TEXT
     assert res["stats"].get("gate_repair") == "concede_duplicate"
     s = next(c for c in llm.calls if c[0] == "repair")[1]
     assert "corrected or challenged you" in s[0]["content"] and "YOUR PREVIOUS REPLY" in s[1]["content"] and CHALLENGE[:30] in s[1]["content"]
@@ -214,7 +214,7 @@ def test_concede_turn_with_a_bare_duplicate(scripted_llm):
     new = "Je hebt gelijk. Wanneer mag de auto bij Boost laden zonder zon, volgens jou?"
     res2, _, llm2 = run(scripted_llm, {"classify": classify("challenges_tutor", "correct"), "main": main_result(new)},
                         msg=CHALLENGE, conv=[dict(m) for m in conv], draft=new)
-    assert llm2.roles() == ["classify", "main"] and res2["response"] == new
+    assert llm2.roles() == ["classify", "judge", "main"] and res2["response"] == new
 
 
 @TODO("if even the concede reply fails, the draft goes out but the failure is visible")
@@ -274,7 +274,7 @@ def test_empty_model_reply_gets_a_small_retry(scripted_llm):
     st = st_with()
     res, st, llm = run(scripted_llm, {"classify": classify("answer", "correct"), "main": main_result(""),
                                       "repair": {"response": "Prima gedaan. Wat gebeurt er dan met het contactpunt?"}}, state=st)
-    assert llm.roles() == ["classify", "main", "repair"]
+    assert llm.roles() == ["classify", "judge", "main", "repair"]
     assert res["response"].startswith("Prima gedaan") and res["stats"].get("empty_fallback") == "model"
     assert "in eigen woorden" not in res["response"]
 

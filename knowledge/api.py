@@ -43,7 +43,14 @@ __all__ = [
     "evidence_for",
     "format_for_prompt",
     "format_evidence_for_prompt",
+    "rerank_snippets",
 ]
+
+
+def rerank_snippets(query: str, snippets: list, *, top_k: int = 3):
+    """Stage-2 cross-encoder reorder; safe no-op if model missing."""
+    from knowledge.rerank import rerank_snippets as _rr
+    return _rr(query, snippets, top_k=top_k)
 
 
 def retrieve_local(

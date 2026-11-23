@@ -100,8 +100,22 @@ class ScriptedLLM:
         self.calls.append((role, messages, opts))
         spec = self.script.get(role)
         if spec is None:
-            raise AssertionError(f"unscripted llm_call role: {role!r}")
-        parsed = spec.pop(0) if isinstance(spec, list) else spec
+            # Judge now runs on every answer/insight/challenge, including when the
+            # classifier said correctness=correct. Tests that do not care about the
+            # judge get a neutral default so they need not script every call.
+            if role == "judge":
+                # partial+true: does not invent a hard fail; allows approval openers so
+                # tests that only care about repair/gates keep their drafted wording.
+                # Legacy verdict only (no claim/responsive): avoids quote-downgrade
+                # to uncertain when the test state has no premises/evidence.
+                parsed = {
+                    "verdict": "partial",
+                    "reason": "unscripted default (test harness)",
+                }
+            else:
+                raise AssertionError(f"unscripted llm_call role: {role!r}")
+        else:
+            parsed = spec.pop(0) if isinstance(spec, list) else spec
         if isinstance(parsed, dict) and parsed.get("__truncated__"):      # token budget exhausted before any JSON
             return types.SimpleNamespace(raw="", parsed=None, stats={"done_reason": "length"})
         cb = opts.get("on_response_delta")

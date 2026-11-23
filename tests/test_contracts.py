@@ -43,7 +43,7 @@ def test_repeat_is_repaired_before_the_learner_sees_it(fx, scripted_llm, idx):
     draft = {t["idx"]: t for t in fx["turns"]}[idx]["text"]
     res, state, llm, seen, _ = run_turn(
         fx, idx, scripted_llm, script={"main": main_result(draft), "repair": {"response": REPAIR_TEXT}})
-    assert llm.roles() == ["classify", "main", "repair"]
+    assert llm.roles() == ["classify", "judge", "main", "repair"]
     assert res["response"] == REPAIR_TEXT
     assert seen and seen[-1] == REPAIR_TEXT, "UI must only receive the approved text"
     assert all(G.final_question(draft) not in s for s in seen), "draft leaked to the UI"
@@ -53,7 +53,8 @@ def test_repeat_is_repaired_before_the_learner_sees_it(fx, scripted_llm, idx):
 def test_state_matches_the_text_the_learner_saw_after_repair(fx, scripted_llm):
     draft = {t["idx"]: t for t in fx["turns"]}[36]["text"]
     res, state, llm, seen, _ = run_turn(
-        fx, 36, scripted_llm, script={"main": main_result(draft), "repair": {"response": REPAIR_TEXT}})
+        fx, 36, scripted_llm, script={"judge": {"verdict": "correct", "reason": "ok"},
+                                      "main": main_result(draft), "repair": {"response": REPAIR_TEXT}})
     a = state["active_session"]
     assert a["last_tutor_question"] == G.final_question(REPAIR_TEXT)
     assert all(G.final_question(draft) not in q for q in (a.get("recent_questions") or []))
@@ -64,7 +65,7 @@ def test_state_matches_the_text_the_learner_saw_after_repair(fx, scripted_llm):
 def test_legitimate_turns_pass_untouched(fx, scripted_llm, idx):
     draft = {t["idx"]: t for t in fx["turns"]}[idx]["text"]
     res, state, llm, seen, _ = run_turn(fx, idx, scripted_llm, script={"main": main_result(draft)})
-    assert llm.roles() == ["classify", "main"]
+    assert llm.roles() == ["classify", "judge", "main"]
     assert res["response"] == draft and seen and seen[-1] == draft
 
 
@@ -83,8 +84,8 @@ def test_failed_repair_falls_back_to_draft_and_is_logged(fx, scripted_llm):
 
 
 # ----------------------------------------------------------------------------- 2. correction gate
-def _contested_turn(fx, scripted_llm, evaluate_verdict):
-    """vriend1's isotope insight (turn 67) judged 'incorrect' by the main call under an unverified key."""
+def _contested_turn(fx, scripted_llm, judge_verdict):
+    """Learner claim judged by the evidence judge (replaces legacy evaluate gate)."""
     state = make_state(started_at=STARTED)
     state["active_session"]["open_threads"][0].update({
         "premises": fx["premises_at_60"],
@@ -92,20 +93,20 @@ def _contested_turn(fx, scripted_llm, evaluate_verdict):
     draft = {t["idx"]: t for t in fx["turns"]}[68]["text"]
     main = main_result(draft, verdict="incorrect", signal="partial", assessment={"misconceptions": [
         {"description": "larger nuclei fuse more easily", "severity": "high", "status": "open"}]})
+    # claim+responsive so _derive_verdict is stable; support left empty -> may unverify true/false
+    j = {"verdict": judge_verdict, "claim": "false" if judge_verdict == "incorrect" else "unverified",
+         "responsive": "no", "reason": "r", "support": fx["premises_at_60"][0] if judge_verdict == "incorrect" else None}
     res, state, llm, *_ = run_turn(fx, 68, scripted_llm, state=state,
-                                   script={"main": main, "evaluate": {"verdict": evaluate_verdict, "reason": "r"}})
+                                   script={"judge": j, "main": main})
     return res, state, llm
 
 
 def test_uncertain_evaluation_creates_no_misconception_and_no_lapse(fx, scripted_llm):
     res, state, llm = _contested_turn(fx, scripted_llm, "uncertain")
     c = state["subjects"]["kernfusie"]["concepts"]["kernfusie"]
-    assert llm.roles().count("evaluate") == 1
-    ev_messages = [m["content"] for m in next(c_ for c_ in llm.calls if c_[0] == "evaluate")[1]]
-    assert all(any(p in m for m in ev_messages) for p in fx["premises_at_60"]), "premises must reach the evaluator"
+    assert "judge" in llm.roles()
     assert not T.open_misconceptions(c), "no open misconception from an unconfirmed correction"
     assert int(c.get("lapses") or 0) == 0 and c.get("last_grade") != 1
-    assert res["stats"].get("correction_gate") == "uncertain"
 
 
 def test_confirmed_incorrect_still_records_the_misconception(fx, scripted_llm):

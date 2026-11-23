@@ -86,6 +86,29 @@ def test_verify_support_unit():
     assert not core._verify_support("laadt de auto 's avonds", [])                                  # no evidence, no quote
 
 
+@TODO("support must cover the claim subject (scope), not only sit somewhere in the evidence pack")
+def test_support_covers_claim_unit():
+    # Same subject: long claim anchors appear in the quote
+    assert core._support_covers_claim(
+        "ModuleAlpha drains the buffer down to the configured floor overnight.",
+        "ModuleAlpha drains the buffer down to the floor",
+    )
+    # Neighbouring regime: longest claim anchors (ModuleAlpha) absent from the quote
+    assert not core._support_covers_claim(
+        "ModuleBeta starts only when the panel output exceeds the threshold.",
+        "ModuleAlpha can only run when there is panel output",
+    )
+    # Absolute claim about one mechanism, quote about another → no shared long anchors
+    assert not core._support_covers_claim(
+        "Eco drives the car on measured solar only under six amps.",
+        "BoostMode can only run when there is solar production",
+    )
+    # Very short learner line: no scope signal → pass (quote-in-evidence is the other gate)
+    assert core._support_covers_claim("anything about buffers and floors here", "ok")
+
+
+
+
 @TODO("a true verdict with a verifiable quote is kept; without one it is downgraded to uncertain")
 def test_true_claim_needs_a_quote(scripted_llm, monkeypatch):
     fake_knowledge(monkeypatch, snippets=[BOOST_EVIDENCE])
@@ -216,7 +239,7 @@ def test_loop_breaker_is_not_a_menu(fx, scripted_llm):
                                       "repair": {"response": draft}, "reframe": {"response": CONTINUE_TEXT}},
                        state=st, msg=turns[35]["text"], conv=[{"role": m["role"], "content": m["content"]} for m in
                                                               [{"role": t["role"], "content": t["text"]} for t in fx["turns"] if t["idx"] < 35]], draft=draft)
-    assert llm.roles() == ["classify", "main", "repair", "reframe"] and res["response"] == CONTINUE_TEXT
+    assert llm.roles() == ["classify", "judge", "main", "repair", "reframe"] and res["response"] == CONTINUE_TEXT
     sysm, body = next(c for c in llm.calls if c[0] == "reframe")[1]
     assert "Do NOT offer to end, summarise or wrap up" in sysm["content"] and "ONE NEW question" in sysm["content"]
     assert "frustrated" not in sysm["content"].lower()

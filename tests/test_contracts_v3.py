@@ -129,7 +129,8 @@ def test_gate_repair_carries_the_constraints(fx, scripted_llm):
     turns = {t["idx"]: t for t in fx["turns"]}
     draft = turns[36]["text"]
     st = state_with(PREM, shown=["Learner showed: UNIQUE-POINT-ONE", "Established: TUTOR-ASSERTION-X"])
-    res, st, llm = turn(scripted_llm, {"classify": classify("answer", "correct"), "main": main_result(draft),
+    res, st, llm = turn(scripted_llm, {"classify": classify("answer", "correct"), "judge": j("correct"),
+                                       "main": main_result(draft),
                                        "repair": {"response": REPAIR_TEXT}},
                         state=st, msg=turns[35]["text"], conv=conversation_upto(fx, 35), draft=draft)
     b = msgs_of(llm, "repair")[-1]["content"]          # the repair instruction itself
@@ -143,9 +144,10 @@ def test_gate_repair_carries_the_constraints(fx, scripted_llm):
 def test_echo_repair_carries_the_constraints(scripted_llm):
     st = state_with(PREM)
     assert T.response_looks_like_echo_teach(ECHO_DRAFT), "fixture draft must trigger the echo heuristic"
-    res, st, llm = turn(scripted_llm, {"classify": classify("answer", "correct"), "main": main_result(ECHO_DRAFT),
+    res, st, llm = turn(scripted_llm, {"classify": classify("answer", "correct"), "judge": j("correct"),
+                                       "main": main_result(ECHO_DRAFT),
                                        "repair": {"response": REPAIR_TEXT, "assessment": {}, "session": {}}}, state=st)
-    assert llm.roles() == ["classify", "main", "repair"]
+    assert llm.roles() == ["classify", "judge", "main", "repair"]
     b = msgs_of(llm, "repair")[-1]["content"]
     assert "CONSTRAINTS" in b and all(p in b for p in PREM)
     assert "change one variable" not in b.lower() and "different case" not in b.lower()
@@ -185,7 +187,7 @@ def test_judge_runs_before_main_with_premises_think_and_a_cap(scripted_llm):
     assert llm.roles() == ["classify", "judge", "main"]
     b = blob(llm, "judge")
     assert all(p in b for p in d["premises"]) and d["learner_answer"][:40] in b and d["tutor_question"][:40] in b
-    assert len(b) < 2500, "the judge must not carry the big system prompt"
+    assert len(b) < 4500, "the judge must not carry the big system prompt"
     opts = next(c for c in llm.calls if c[0] == "judge")[2]
     style = getattr(core, "JUDGE_STYLE", "think")        # patch 3: "think"; patch 4: default "cot_json"
     if style == "think":
@@ -195,14 +197,28 @@ def test_judge_runs_before_main_with_premises_think_and_a_cap(scripted_llm):
 
 
 @TODO("judge only where the tutor would grade its own homework")
-@pytest.mark.parametrize("intent,corr", [("answer", "correct"), ("asks_hint", "unknown"), ("asks_reveal", "unknown"),
-                                         ("side_question", "unknown")])
+@pytest.mark.parametrize("intent,corr", [("asks_hint", "unknown"), ("asks_reveal", "unknown"),
+                                         ("side_question", "unknown"), ("asks_clarification", "unknown")])
 def test_judge_is_not_called_when_not_needed(scripted_llm, intent, corr):
     ctl_script = {"classify": classify("answer", "partial"), "judge": j("correct"), "main": main_result("Vraag?")}
     _, _, ctl = turn(scripted_llm, ctl_script)
     assert ctl.roles() == ["classify", "judge", "main"], "control: a contested answer DOES call the judge"
     _, _, llm = turn(scripted_llm, {"classify": classify(intent, corr), "main": main_result("Een nieuwe vraag over iets anders?")})
     assert "judge" not in llm.roles()
+
+
+@TODO("classifier correctness=correct still runs the evidence judge (no parametric short-circuit)")
+def test_judge_runs_even_when_classifier_says_correct(scripted_llm):
+    """Document-grounded teaching: model-internal 'correct' must not skip the judge."""
+    _, _, llm = turn(
+        scripted_llm,
+        {
+            "classify": classify("answer", "correct"),
+            "judge": j("correct", "matches source"),
+            "main": main_result("Goed, volgende vraag?"),
+        },
+    )
+    assert llm.roles() == ["classify", "judge", "main"]
 
 
 @TODO("judge verdict overrides the tutor's partial verdict and counts for the streak; instruction reaches the prompt")
@@ -243,7 +259,7 @@ def test_uncertain_judge_forbids_judging_and_spares_fsrs(scripted_llm):
     (classify("answer", "partial"), j("incorrect", "does not hold"), "incorrect", 1),
     (classify("answer", "partial"), j("uncertain"), "partial", 0),
     (classify("answer", "partial"), j("partial", "half", "x"), "partial", 0),
-    (classify("answer", "correct"), None, "partial", 0),          # judge not triggered, tutor says partial + proposes an MC
+    (classify("answer", "correct"), j("uncertain", "no source support"), "partial", 0),  # judge runs; uncertain → no MC
 ])
 def test_misconception_needs_a_confirmed_error(scripted_llm, cls, judge, verdict, expect):
     mc = {"misconceptions": [{"description": "attributes the effect to size rather than temperature", "severity": "medium", "status": "open"}]}

@@ -164,10 +164,22 @@ _DIMS = ("knowledge", "retrieval", "application", "explanation", "transfer")
 _JUDGE_RULES = (
     "You are an impartial judge in a tutoring chat. Any language. Judge TWO separate things about the learner's message. "
     "(1) claim: is what the learner STATES true? Decide ONLY from the SETUP and the SOURCE EVIDENCE; if they do not let you "
-    "decide, answer unverified. Do not call something false on general knowledge unless you are certain. For claim=true or "
-    "claim=false you MUST quote the decisive words VERBATIM from the SETUP or the SOURCE EVIDENCE in `support`; if you cannot "
-    "quote them, the claim is unverified. The evidence may describe several modes or scopes: use only the part that is about "
-    "the mode the learner is talking about. "
+    "decide, answer unverified. Do not use general knowledge. For claim=true or claim=false you MUST quote the decisive "
+    "words VERBATIM from the SETUP or the SOURCE EVIDENCE in `support`; if you cannot quote them, the claim is unverified. "
+    "NLI MAPPING (do this first in analysis): decide entailment / contradiction / neutral between EVIDENCE and the "
+    "learner's SUBSTANCE, then map: entailment→claim=true, contradiction→claim=false, neutral→claim=unverified. "
+    "ASYMMETRY: claim=false is reserved for a real contradiction under the same scope (negation of the same relation, "
+    "a different threshold, a different mode/regime, or an incompatible condition). If you are unsure whether the "
+    "evidence contradicts or only rephrases, choose claim=unverified — never claim=false on doubt. "
+    "PARAPHRASE IS NOT CONTRADICTION (generic): the same relation with different everyday words or a different "
+    "perspective is entailment or neutral, never contradiction. Examples of the SAME relation: "
+    "'A supplies B' ≈ 'B draws from A' ≈ 'energy/flow goes from A to B'; "
+    "'X continues while above limit L' ≈ 'X is allowed until L is reached'. "
+    "Different surface verbs that describe one physical or logical path must NOT force claim=false. "
+    "SCOPE DISCIPLINE (generic): evidence often covers several regimes, modes, variants or named subsystems. A quote "
+    "about regime A never proves or disproves a claim about regime B. The support quote must be about the SAME subject "
+    "the learner named (same mode, component, or rule). If the only available quote is about a different subject, "
+    "claim=unverified — do NOT mark claim=true by analogy. Absence of a contradiction is not proof that the claim is true. "
     "(2) responsive: does the message answer the tutor's question: yes, partly or no. "
     "A true statement that does not answer the question is claim=true with responsive=no: it is NOT false. "
     "If the learner is disputing something the tutor said, judge whether the learner's point is right. "
@@ -192,22 +204,33 @@ JUDGE_STYLE = os.environ.get("TUTOR_JUDGE_STYLE", "cot_json").strip().lower()   
 # The echo-repair heuristic had recall 2/10 and replaced a BETTER draft with a worse one (2026-10-26 14:13).
 # Keep it switchable; `stats.echo_flagged` is logged even when it is off, so its hit rate can be audited.
 ECHO_REPAIR = os.environ.get("TUTOR_ECHO_REPAIR", "1").strip() != "0"
+# Optional modular NLI post-check (verify/ package). Default on when the backend is importable;
+# set TUTOR_NLI=0 to skip. Never hard-depends on torch/transformers at import time.
+NLI_POSTCHECK = os.environ.get("TUTOR_NLI", "1").strip() != "0"
 
 
 _JUDGE_SYSTEM_COT = (
     _JUDGE_RULES + "Reply with JSON only, keys in THIS order: "
-    '{"analysis": "2-3 short sentences: decide the truth of the learner\'s statement from the setup and the evidence, '
-    'then say whether it answers the question", "claim": "true|false|unverified", '
+    '{"analysis": "2-3 short sentences: first label the relation as entailment, contradiction, or neutral '
+    '(paraphrase or the same relation under a different perspective = entailment or neutral; never contradiction on wording alone); '
+    'then map to claim; then say whether the message answers the question", '
+    '"claim": "true|false|unverified", '
     '"support": "verbatim excerpt from the setup or evidence, or null", "responsive": "yes|partly|no", '
     '"reason": "one short sentence", "missing": "what is missing for a complete answer, or null"}'
 )
 
 
 def _judge_trigger(act):
-    """Judge only where the tutor would otherwise grade its own homework."""
+    """Call the evidence judge on content-bearing learner moves.
+
+    Intent gates *whether there is something to check* (answer / insight /
+    challenge). Classifier ``turn_correctness`` must NOT gate the judge:
+    that label is model-internal and has no document access. Skipping the
+    judge when the classifier says ``correct`` would let parametric memory
+    override source-grounded teaching (local docs, wiki, private notes).
+    """
     return (bool(act.get("active"))
-            and act.get("turn_intent") in ("answer", "insight", "challenges_tutor")
-            and act.get("turn_correctness") in ("partial", "incorrect", "unknown"))
+            and act.get("turn_intent") in ("answer", "insight", "challenges_tutor"))
 
 
 def _as_dict(x):
@@ -219,17 +242,45 @@ def _norm(x):
     return str(x or "").strip().lower()
 
 
-def _evidence_lines(evidence, limit=3, chars=350):
-    """Short excerpts for the judge. Query-centered when possible (not blind prefix)."""
+def _evidence_lines(evidence, limit=2, chars=500, *, for_verify: bool = True):
+    """Short excerpts for the judge / NLI.
+
+    When ``for_verify`` (default), prefer claim-first ``verify_snippets`` so
+    grounding tracks the learner statement, not the tutor's last gap/question.
+
+    Default ``limit=2``: after retrieve+rerank, only the top scope-matching
+    passages go to the judge — lower-ranked neighbouring regimes must not
+    dilute the prompt or become NLI's best_premise.
+    """
     if not isinstance(evidence, dict):
         return []
-    query = str(evidence.get("query") or "")
+    query = str(
+        (evidence.get("query_verify") if for_verify else None)
+        or evidence.get("query")
+        or ""
+    )
     try:
         from knowledge.chunking import excerpt_for_query
     except Exception:
         excerpt_for_query = None  # type: ignore
+    snips = None
+    if for_verify:
+        try:
+            from knowledge.turn_evidence import snippets_for_verify
+            # Narrow top set (rerank + focus_hit); claim = verify query
+            snips = snippets_for_verify(evidence, claim=query, max_n=max(1, int(limit)))
+        except Exception:
+            snips = None
+    if not snips:
+        raw = list(evidence.get("snippets") or [])
+        # Still prefer higher scores if present
+        try:
+            from knowledge.turn_evidence import select_verify_snippets
+            snips = select_verify_snippets(raw, claim=query, max_n=max(1, int(limit)))
+        except Exception:
+            snips = raw[: max(1, int(limit))]
     out = []
-    for s in (evidence.get("snippets") or [])[:limit]:
+    for s in snips[: max(1, int(limit))]:
         t = (s.get("text") or s.get("snippet") or s.get("content") or "") if isinstance(s, dict) else s
         t = str(t or "").strip()
         if not t:
@@ -262,17 +313,141 @@ def _norm_text(s):
 
 
 def _verify_support(support, haystack):
-    """The judge must QUOTE what decides the claim. Evidence (stateful EMS run, 2026-11-10): the judge called a false claim true
-    and a true one false in 5 of 11 decisive verdicts; without a verifiable quote a verdict is only a guess."""
+    """The judge must QUOTE what decides the claim. Without a verifiable quote a verdict is only a guess."""
     s = _norm_text(support)
     if len(s) < 12 or s in ("null", "none"):
         return False
     return any(s in _norm_text(h) for h in (haystack or []))
 
 
+_CONTENT_TOK = re.compile(r"[a-zA-Zà-öø-ÿÀ-ÖØ-ß0-9]{4,}")
+
+
+def _content_tokens(text: str) -> set[str]:
+    """Language-agnostic content tokens (length >= 4). No domain word lists."""
+    return {m.group(0).lower() for m in _CONTENT_TOK.finditer(text or "")}
+
+
+def _support_covers_claim(support, learner_text: str) -> bool:
+    """Support must share substance with the learner claim, not only appear somewhere in the corpus.
+
+    Catches the generic failure mode: quoting a neighbouring regime/section that is in the
+    evidence pack but does not actually underwrite *this* claim (scope mismatch).
+
+    Heuristic (language-agnostic, no domain lists):
+      - need some content-token overlap
+      - the longest distinctive claim token (len >= 6) must appear in the support
+        when the claim has one; that blocks "quote about B proves claim about A"
+    Very short learner lines skip this check (quote-in-evidence remains the other gate).
+    """
+    ctok = _content_tokens(learner_text)
+    stok = _content_tokens(support)
+    if len(ctok) < 2:
+        return True
+    if not stok:
+        return False
+    overlap = ctok & stok
+    if not overlap:
+        return False
+    # Strong subject anchors: the longest claim token(s) of length >= 8 must
+    # appear in the support (names, compounds, technical terms). Shorter shared
+    # words ("only", "when", "output") are not enough on their own.
+    strong = [t for t in ctok if len(t) >= 8]
+    if strong:
+        if not any(t in stok for t in strong):
+            return False
+        return True
+    # No strong anchors: require at least 2 shared content tokens
+    return len(overlap) >= 2
+
+
 def _judge_call(system, body, opts):
     res = llm_call("judge", [{"role": "system", "content": system}, {"role": "user", "content": body}], **opts)
     return _as_dict(res.parsed), (getattr(res, "stats", None) or {}).get("done_reason") == "length"
+
+
+def _nli_postcheck(learner_text: str, evidence_lines: list, d: dict) -> dict | None:
+    """Run modular verify.api.check_claim; adjust claim when NLI is decisive.
+
+    Policy (generic, asymmetric):
+      - LLM claim=false + NLI entailment|neutral → unverified (cut false rejects on paraphrase)
+      - LLM claim=true  + NLI contradiction       → false (catch false accepts)
+      - LLM claim=unverified + NLI contradiction  → false when confident
+      - otherwise leave LLM claim alone
+
+    Premise alignment: decisive NLI labels only apply when the best premise
+    shares content tokens with the claim (same scope). Otherwise a high score
+    against an off-topic section must not steer claim=true/false.
+    """
+    try:
+        from verify.api import check_claim
+    except Exception:
+        return {"applied": False, "reason": "verify_import_failed"}
+    # Only snippets already selected for verify (top rerank / focus). Prefer
+    # those that share content tokens with the claim; do *not* fall back to
+    # off-scope lines — that is how a lower Eco chunk used to become best_premise.
+    aligned = [e for e in (evidence_lines or []) if _support_covers_claim(e, learner_text)]
+    if aligned:
+        use_lines = aligned
+        had_aligned = True
+    elif evidence_lines:
+        # Evidence was pre-filtered; still run NLI but require premise gate
+        use_lines = list(evidence_lines)
+        had_aligned = False
+    else:
+        return {"applied": False, "reason": "no_evidence_for_nli"}
+    try:
+        result = check_claim(learner_text, use_lines)
+    except Exception:
+        logger.exception("NLI post-check failed; leaving LLM claim")
+        return {"applied": False, "reason": "nli_call_failed"}
+    info = {
+        "applied": False,
+        "label": result.label,
+        "claim_hint": result.claim_hint,
+        "scores": result.scores,
+        "backend": result.backend,
+        "best_premise": (result.best_premise[:200] if result.best_premise else None),
+        "aligned_evidence": bool(had_aligned or aligned),
+    }
+    if str(result.backend).startswith(("unavailable", "skipped")):
+        return info
+    # Gate: decisive labels require premise ↔ claim token overlap
+    premise_ok = True
+    if result.label in ("entailment", "contradiction"):
+        prem = result.best_premise or ""
+        if not prem or not _support_covers_claim(prem, learner_text):
+            premise_ok = False
+            info["reason"] = "nli_premise_misaligned"
+            info["label_raw"] = result.label
+            # Do not steer the LLM claim with an off-scope premise
+            info["claim"] = _norm(d.get("claim"))
+            return info
+    info["premise_aligned"] = premise_ok
+    llm_claim = _norm(d.get("claim"))
+    new_claim = llm_claim
+    downgraded = False
+    if llm_claim == "false" and result.label in ("entailment", "neutral"):
+        new_claim = "unverified"
+        downgraded = True
+        info["reason"] = "nli_blocks_false_reject"
+    elif llm_claim == "true" and result.label == "contradiction":
+        new_claim = "false"
+        info["reason"] = "nli_forces_false"
+    elif llm_claim in ("unverified", None, "") and result.label == "contradiction":
+        new_claim = "false"
+        info["reason"] = "nli_fills_false"
+    elif llm_claim in ("unverified", None, "") and result.label == "entailment":
+        new_claim = "true"
+        info["reason"] = "nli_fills_true"
+    if new_claim != llm_claim:
+        info["applied"] = True
+        info["claim"] = new_claim
+        info["downgraded"] = downgraded
+        info["prior_claim"] = llm_claim
+    else:
+        info["claim"] = llm_claim
+    return info
 
 
 def _judge_turn(state, conversation, text, evidence=None):
@@ -320,10 +495,37 @@ def _judge_turn(state, conversation, text, evidence=None):
     sv, downgraded = None, False
     if claim in ("true", "false"):
         sv = _verify_support(d.get("support"), prem + ev)
+        # claim=true: the quote must underwrite *this* claim (same subject), not a neighbour regime.
+        # claim=false: the quote is a counter-example; it often uses different words, so no alignment gate.
+        if sv and claim == "true" and not _support_covers_claim(d.get("support"), text):
+            sv = False
         if not sv:
             d = dict(d)
-            d["claim"] = "unverified"          # a verdict without a quote from the setup/evidence is a guess
+            d["claim"] = "unverified"          # no usable quote for THIS claim → guess
             downgraded = True
+        # Asymmetry (generic NLI): if the model's own analysis labelled the relation as
+        # entailment or neutral, do not keep a hard claim=false (paraphrase / same-relation
+        # under another perspective). Prefer unverified over a false reject.
+        elif claim == "false":
+            analysis_l = str(d.get("analysis") or "").lower()
+            if any(tag in analysis_l for tag in (
+                "entailment", "entails", "neutral",
+                "same relation", "same mechanism", "paraphrase",
+                "different perspective", "perspective only",
+            )):
+                d = dict(d)
+                d["claim"] = "unverified"
+                downgraded = True
+    # Modular NLI post-check (verify/): independent of the LLM judge. Generic entailment
+    # against the same evidence strings — no domain word lists. Soft-fails if the backend
+    # is missing so the tutor keeps working offline / without torch.
+    nli_info = None
+    if NLI_POSTCHECK and ev and (text or "").strip():
+        nli_info = _nli_postcheck(text, ev, d)
+        if nli_info and nli_info.get("applied"):
+            d = dict(d)
+            d["claim"] = nli_info["claim"]
+            downgraded = downgraded or bool(nli_info.get("downgraded"))
     v = _derive_verdict(d)
     if v is None:
         meta["failed"] = True
@@ -334,7 +536,8 @@ def _judge_turn(state, conversation, text, evidence=None):
                     "analysis": str(d.get("analysis") or "")[:400],
                     "support": (str(d.get("support"))[:240] if d.get("support") else None),
                     "support_verified": sv, "downgraded": downgraded,
-                    "missing": (str(miss)[:240] if miss and str(miss).lower() not in ("null", "none") else None)}
+                    "missing": (str(miss)[:240] if miss and str(miss).lower() not in ("null", "none") else None),
+                    "nli": nli_info}
     # Off-target streak: consecutive plain answers that do not address the tutor's question. Two in a row means the
     # TUTOR's line of questioning is not landing (the learner keeps offering valid points of their own).
     if act.get("turn_intent") == "answer":
@@ -2078,6 +2281,26 @@ def _handle_turn(
         stats.setdefault("turn_intent", _act_out.get("turn_intent"))
     if _act_out.get("turn_correctness"):
         stats.setdefault("turn_correctness", _act_out.get("turn_correctness"))
+
+    # Surface-form contract: strip approval openers the judge did not authorize
+    try:
+        from policy import scrub_false_approval
+        _j_scrub = None
+        if isinstance(stats, dict) and isinstance(stats.get("judge"), dict):
+            _j_scrub = stats["judge"]
+        _act_sc = state.get("active_session") or {}
+        if _j_scrub is None and isinstance(_act_sc.get("judge"), dict):
+            _j_scrub = _act_sc.get("judge")
+        _soft = bool(_act_sc.get("soft_incorrect"))
+        answer, _scrubbed = scrub_false_approval(answer, _j_scrub, soft_incorrect=_soft)
+        if _scrubbed:
+            result["response"] = answer
+            stats = dict(stats or {})
+            stats["false_approval_scrubbed"] = True
+            if conversation and isinstance(conversation[-1], dict) and conversation[-1].get("role") == "assistant":
+                conversation[-1]["content"] = answer
+    except Exception:
+        logger.exception("false approval scrub failed")
 
     # B1: learner-visible sources (Python-owned footer; model must not invent these)
     _sources = []

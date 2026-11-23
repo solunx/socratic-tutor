@@ -111,6 +111,93 @@ def split_into_chunks(
     return chunks
 
 
+def structural_rank_bonus(text: str, query: str = "") -> float:
+    """
+    Soft, language-agnostic preference for definition/rule prose over
+    walkthroughs, diagrams and clock-time examples.
+
+    No domain vocabulary: uses structure (timestamps, fences, length, sentence
+    density) and optional overlap with absence/contrast tokens already present
+    in the *query* (so "without X" prefers chunks that also say without/no).
+    """
+    t = text or ""
+    if not t.strip():
+        return -2.0
+    low = t.lower()
+    bonus = 0.0
+
+    # Fenced code / diagram languages common in technical notes
+    if "```" in t:
+        bonus -= 4.0
+    if "mermaid" in low or "xychart" in low or "flowchart" in low:
+        bonus -= 3.0
+    # Wide markdown tables
+    if t.count("|") >= 10 and t.count("\n") >= 3:
+        bonus -= 1.5
+
+    # Clock times / timeline walkthroughs (09:15, 11:00, ...) — examples, not rules
+    import re as _re
+    times = _re.findall(r"\b\d{1,2}:\d{2}\b", t)
+    if len(times) >= 3:
+        bonus -= 4.0
+    elif len(times) >= 2:
+        bonus -= 2.5
+    elif len(times) == 1:
+        bonus -= 0.8
+
+    # Explicit example/scenario markers (small multilingual set; structure still dominates)
+    for marker in ("voorbeeld", "example", "scenario", "walkthrough", "for example", "bijvoorbeeld"):
+        if marker in low:
+            bonus -= 1.5
+            break
+
+    n = len(t)
+    non_space = max(1, sum(1 for c in t if not c.isspace()))
+    special = sum(
+        1
+        for c in t
+        if not (c.isalnum() or c.isspace() or c in ".,;:?!-'" + '"' + "()[]{}")
+    )
+    special_ratio = special / non_space
+    if special_ratio > 0.28:
+        bonus -= 2.5
+    elif special_ratio > 0.16:
+        bonus -= 1.0
+
+    # Prefer compact rule-sized prose
+    if 60 <= n <= 550:
+        bonus += 1.2
+    elif 550 < n <= 900:
+        bonus += 0.3
+    elif n > 1400:
+        bonus -= 1.2
+
+    sentences = t.count(". ") + t.count(".\n") + t.count("? ") + t.count("! ")
+    if n >= 80 and sentences >= 1:
+        bonus += min(1.2, 0.4 * sentences)
+
+    # High digit density without many sentences → table/timeline residue
+    digits = sum(1 for c in t if c.isdigit())
+    if n >= 100 and digits / n > 0.12 and sentences <= 1:
+        bonus -= 2.0
+
+    # Query-aware: if the ask is about absence/only, prefer chunks that also
+    # state absence/contrast (generic tokens, no subject vocabulary).
+    qlow = (query or "").lower()
+    absence_q = {"zonder", "without", "alleen", "only", "nooit", "never", "geen", "not"}
+    qtok = set(_re.findall(r"[a-zA-Zà-öø-ÿÀ-ÖØ-ß0-9]{3,}", qlow))
+    if qtok & absence_q:
+        if any(a in low for a in absence_q):
+            bonus += 2.0
+        # Timeline-heavy chunks are especially bad for absence claims
+        if len(times) >= 2:
+            bonus -= 1.5
+
+    return bonus
+
+
+
+
 def excerpt_for_query(text: str, query: str = "", *, max_chars: int = 350) -> str:
     """
     Truncate text for a narrow model window (e.g. judge).
