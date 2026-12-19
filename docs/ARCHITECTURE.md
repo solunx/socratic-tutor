@@ -43,7 +43,7 @@ Package: `knowledge/` — **not** tutor-only. Other agents should use the same m
 | `knowledge.turn_evidence.gather_turn_evidence(...)` | **Tutor only** (session → query + UI footer) |
 | `knowledge.focus` | **Tutor only** (learner focus phrase) |
 
-- **Local:** search over `knowledge/docs/` (or `TUTOR_KNOWLEDGE_DIR`); section-oriented chunks.
+- **Local:** search over `knowledge/docs/` (or `TUTOR_KNOWLEDGE_DIR`); section-oriented **parent-child** chunks (child for rank, optional parent expand for context). Sparse = FTS5/BM25; dense = embeddings; hybrid = RRF.
 - **Wikipedia:** optional; failures set `wiki_ok=False` and do not break the turn.
 - **Offline:** local-only or empty pack; caller continues without sources.
 - **Contract:** see `knowledge/README.md`. Backends may later use BM25/embeddings **behind** `api.retrieve` without changing agents.
@@ -83,3 +83,10 @@ Shared infrastructure (retrieval, gateway) should stay free of tutor pedagogy so
 - **Focus mode:** if the learner names a mode (e.g. Eco, EV Boost), `active_session.focus_mode` is set. Policy appends a FOCUS MODE line so the model stays on that mode’s rules.
 - **Subject choice:** when the model proposes `new_subject` mid-session without an explicit `/new`, the tutor asks stay / switch to match / create new (with optional parent link) instead of deciding silently.
 - Local evidence prefers paths matching the current subject/mode tokens; `archive/` folders under `knowledge/docs` are skipped.
+
+
+## Multi-agent packages (Neon #12)
+
+- `knowledge.api` / `verify.api` — shared LEGO blocks
+- `tutor_adapters/` — Socratic adapters only
+- `agents.protocol` — AgentProtocol + clients
