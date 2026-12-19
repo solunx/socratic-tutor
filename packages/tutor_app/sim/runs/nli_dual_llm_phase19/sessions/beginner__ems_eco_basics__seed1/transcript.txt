@@ -1,0 +1,66 @@
+session_id=beginner__ems_eco_basics__seed1
+persona=beginner  scenario=ems_eco_basics  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we beginnen met een korte peiling. In je eigen woorden: wat doet de eco-wet van je EMS precies, en wanneer gaat die aan het werk?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/k', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Oké, we gaan de 6A-rem als eerste aanpakken. In je eigen woorden: wat doet die 6A-rem precies, en wanneer gaat die aan het werk?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+
+L (wrong_confident): 6A is extra vermogen dat d batterij bijlevert bovenop d zon
+T (message subj=ems active=True): Ik heb een stukje uit je EMS-document: als de import groter is dan het packaanbod en de som boven de reserve zit, dan moet het EMS meteen zakken en onder 6 A zon stoppen. Bedoel je met die '6A-rem' dat het EMS in die situatie van 6 A of hoger naar 0 A gaat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner's definition of 6A as battery supply is not found in the evidence, which only mentions 6A as a current level in a previous session. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer en lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Je zegt dat je het vooral onzeker vindt bij een lopende auto. Stel: de auto staat al in de laadpaal, de zon daalt van 500 W naar 250 W, en de batterij levert nog 4 A. Wat verwacht je dan dat het EMS doet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+  judge=uncertain claim=unverified responsive=no: The learner expresses uncertainty and does not provide a clear factual answer to the tutor's specific question about the 6A-rem mechanism. || judge_called=True | judge_evidence=3 | off_target_streak=2
+
+L (hint_request): Ik snap ht nog niet helemaal — mag ik en kleine hint, zonder ht hele antwoord?
+T (message subj=ems active=True): Kleine hint: kijk naar de grens van 300 W zon. Als de zon daalt van 500 W naar 250 W, wat doet het EMS dan met een lopende auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+  off_target_streak=2
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als d som net boven d reserve zit.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Maar we kregen het over een lopende auto: als die al draait en de zon daalt onder 300 W, wat verwacht je dan dat het EMS doet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner correctly states the rule for a stationary car, but the tutor asked about the behavior of a running car. || judge_called=True | judge_evidence=1 | off_target_streak=2
+
+L (partial): De 6A-rem voorkomt dat d auto 's nachts d batterijen leegtrekt tot d reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat is een goede richting. Kijk naar de bron: als de zon op of onder de vloer zit en de auto trekt, moet het EMS stoppen. Wat betekent dat concreet voor de stroom die de auto verbruikt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+  judge=uncertain claim=unverified responsive=partly: The learner correctly identifies the 6A stop condition from the evidence, which addresses the mechanism of the EMS when solar power is insufficient, although the specific 300W threshold from the question is not explicitly linked in the answ || judge_called=True | judge_evidence=1 | gate_repair=repeat
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als d som net boven d reserve zit. (nog eens kort)
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Maar we praten over een lopende auto: als die al draait en de zon daalt onder 300 W, wat verwacht je dan dat het EMS doet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+  judge=uncertain claim=unverified responsive=yes: The learner correctly identifies the specific condition from the source evidence regarding when a stationary car will not start. || judge_called=True | judge_evidence=1
+
+L (challenge): Je blijft op d 300 W / lopende-auto-vraag hangen terwijl ik over d stilstaande auto en 6A praat. Je vroeg net over kan.
+T (message subj=ems active=True): Dat klopt voor de stilstaande auto: de 6A-rem voorkomt dat die start of blijft draaien als de zon niet genoeg dekking geeft. Nu de lopende auto: als die al draait en de zon daalt onder 300 W, wat verwacht je dan dat het EMS doet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+  judge=off_target claim=true responsive=no: The learner is disputing the premise of the question rather than answering it, but the factual basis of their dispute (the existence of the stationary car rule) is supported by the evidence. || judge_called=True | judge_evidence=1 | off_target_streak=1

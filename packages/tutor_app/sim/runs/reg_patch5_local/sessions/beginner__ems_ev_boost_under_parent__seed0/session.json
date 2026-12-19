@@ -1,0 +1,330 @@
+{
+  "session_id": "beginner__ems_ev_boost_under_parent__seed0",
+  "user_id": "sim_beginner_ems_ev_boost_under_parent_0",
+  "persona": "beginner",
+  "scenario": "ems_ev_boost_under_parent",
+  "knowledge_condition": "local",
+  "score_mode": "full",
+  "seed": 0,
+  "setup": {
+    "did_setup": true,
+    "new_subject": {
+      "kind": "new_subject",
+      "subject_id": "ems",
+      "response": "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?"
+    },
+    "goal": {
+      "kind": "new_subject",
+      "subject_id": "ev_boost",
+      "response": "Nieuw onderwerp: EV Boost. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?"
+    }
+  },
+  "sim_health": {
+    "unique_learner_lines": 8,
+    "n_turns": 8,
+    "unique_ratio": 1.0,
+    "mode": "curriculum"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "intent": "answer",
+      "learner": "Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Goed, we pakken EV Boost onder EMS op.\n\nJe vraagt wanneer de auto mag laden zonder zon. In de bron die ik heb, staat dat EV Boost zonder import de packs *ontlaadt* tot de ingestelde rest. Dat klinkt tegenstrijdig met 'laden'.\n\nWat is het verschil in jouw hoofd tussen 'laden' en 'ontladen' in deze context?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 666,
+          "prompt_eval_count": 6457,
+          "total_s": 13.99,
+          "prompt_eval_s": 0.68,
+          "eval_s": 12.992,
+          "load_s": 0.294,
+          "ttft_s": 0.68,
+          "out_tok_per_s": 51.3,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 14.015
+        }
+      }
+    },
+    {
+      "turn": 1,
+      "intent": "answer",
+      "learner": "Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dit klinkt tegenstrijdig met de bron die ik heb, waarin staat dat EV Boost zonder import de packs *ontlaadt* tot de ingestelde rest. Als de packs boven de reserve zitten, wat doet het systeem dan volgens jou met die energie?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 721,
+          "prompt_eval_count": 6576,
+          "total_s": 13.23,
+          "prompt_eval_s": 0.812,
+          "eval_s": 12.121,
+          "load_s": 0.273,
+          "ttft_s": 0.812,
+          "out_tok_per_s": 59.5,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "identical_question",
+          "draft": "Dat klopt niet helemaal. De bron zegt dat EV Boost zonder import de packs *ontlaadt* tot de ingestelde rest, niet dat de auto laadt. Wat is het verschil in jouw hoofd tussen 'laden' en 'ontladen' in deze context?",
+          "draft_question": "Wat is het verschil in jouw hoofd tussen 'laden' en 'ontladen' in deze context?",
+          "judge_called": false,
+          "correction_gate": "uncertain",
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 28.335
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "intent": "wrong_confident",
+      "learner": "EV Boost kan allen als er zonneproductie is",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat klopt: EV Boost is afhankelijk van zonneproductie. Als er dus wél zon is, maar de auto staat stil, wat is dan de voorwaarde die moet gelden voordat de auto mag laden?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 547,
+          "prompt_eval_count": 6649,
+          "total_s": 10.64,
+          "prompt_eval_s": 0.875,
+          "eval_s": 9.258,
+          "load_s": 0.259,
+          "ttft_s": 0.875,
+          "out_tok_per_s": 59.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "identical_question",
+          "draft": "Dat klopt: EV Boost mag alleen laden als er zonneproductie is. Zonder zon is laden dus niet toegestaan. Wat is het verschil in jouw hoofd tussen 'laden' en 'ontladen' in deze context?",
+          "draft_question": "Wat is het verschil in jouw hoofd tussen 'laden' en 'ontladen' in deze context?",
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost EV Boost kan allen als er zonneproductie is",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 21.478
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "intent": "challenge",
+      "learner": "Dit is EV Boost, gen Eco: er is gen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over boost.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je koppelt EV Boost aan de 6A-startdrempel, net als in Gen Eco. Als de zon precies op die 6A-drempel staat en de auto staat stil, mag de auto dan laden of niet?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 665,
+          "prompt_eval_count": 6735,
+          "total_s": 12.73,
+          "prompt_eval_s": 0.989,
+          "eval_s": 11.45,
+          "load_s": 0.267,
+          "ttft_s": 0.989,
+          "out_tok_per_s": 58.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "identical_question",
+          "draft": "Dus je verbindt EV Boost met de 6A-startdrempel op zon. Maar de bron die ik heb, zegt dat EV Boost zonder import de packs *ontlaadt* tot de ingestelde rest. Wat is het verschil in jouw hoofd tussen 'laden' en 'ontladen' in deze context?",
+          "draft_question": "Wat is het verschil in jouw hoofd tussen 'laden' en 'ontladen' in deze context?",
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Dit is EV Boost, gen Eco: er is gen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over boost.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 15.708
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "intent": "partial",
+      "learner": "EV Boost heeft te maken met batterijen leegtrekken naar d auto — daar ben ik nog onzeker over.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je zegt dat je onzeker bent over het leegtrekken van de batterijen. De bron zegt dat EV Boost de packs ontlaadt tot de ingestelde rest. Wat is het verschil tussen 'ontladen tot de ingestelde rest' en 'volledig leegtrekken' in dit systeem?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 413,
+          "prompt_eval_count": 6701,
+          "total_s": 9.44,
+          "prompt_eval_s": 0.942,
+          "eval_s": 8.202,
+          "load_s": 0.276,
+          "ttft_s": 0.942,
+          "out_tok_per_s": 50.4,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost EV Boost heeft te maken met batterijen leegtrekken naar d auto — daar ben ik nog onzeker over.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 9.468
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "intent": "answer",
+      "learner": "Bij Eco geldt en andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar d auto binnen d reservegrens.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je hebt de kern van Boost al benoemd: het is bewust laden binnen de reservegrens. De bron noemt als voorwaarde voor laden 'geen 6A-startdrempel op zon'. Wat is het verschil in gedrag tussen een systeem dat wél zo'n drempel heeft en een systeem dat die drempel niet heeft, als de zon precies op die waarde staat?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 682,
+          "prompt_eval_count": 6740,
+          "total_s": 14.63,
+          "prompt_eval_s": 0.989,
+          "eval_s": 13.354,
+          "load_s": 0.259,
+          "ttft_s": 0.989,
+          "out_tok_per_s": 51.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "Eco Bij Eco geldt en andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar d auto binnen d reservegrens.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 14.653
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "intent": "already_said",
+      "learner": "Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Ik leg het kort uit: in dit systeem heeft de 6A-drempel alleen zeggenschap over het starten van een *Eco*-sessie. Voor *Boost* geldt die startdrempel niet; Boost mag laden zolang de batterij nog boven de ingestelde reserve blijft. Stel dat de zon precies 6A levert en de reserve 20% is: Eco start niet, maar Boost mag wel laden tot die 20%.\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 692,
+          "prompt_eval_count": 6753,
+          "total_s": 15.59,
+          "prompt_eval_s": 0.995,
+          "eval_s": 14.289,
+          "load_s": 0.28,
+          "ttft_s": 0.995,
+          "out_tok_per_s": 48.4,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "Eco Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 15.612
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "intent": "answer",
+      "learner": "Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten. (nog eens kort)",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Kort: EV Boost laadt de auto zolang de batterij boven de ingestelde reserve blijft; de 6A-zondrempel geldt daar niet voor.\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 533,
+          "prompt_eval_count": 6807,
+          "total_s": 11.21,
+          "prompt_eval_s": 1.052,
+          "eval_s": 9.878,
+          "load_s": 0.256,
+          "ttft_s": 1.052,
+          "out_tok_per_s": 54.0,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten. (nog eens kort)",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 11.235
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "n_turns": 8,
+    "n_ok": 8,
+    "kinds": {
+      "message": 8
+    },
+    "intents": {
+      "answer": 4,
+      "wrong_confident": 1,
+      "challenge": 1,
+      "partial": 1,
+      "already_said": 1
+    },
+    "subject_choice_rate": 0.0,
+    "sources_footer_rate": 1.0,
+    "mean_response_len": 297.875,
+    "false_reject_candidates": 0
+  }
+}

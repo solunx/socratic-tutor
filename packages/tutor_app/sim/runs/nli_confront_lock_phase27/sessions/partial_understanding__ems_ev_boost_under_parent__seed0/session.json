@@ -1,0 +1,2500 @@
+{
+  "session_id": "partial_understanding__ems_ev_boost_under_parent__seed0",
+  "user_id": "sim_partial_understanding_ems_ev_boost_under_parent_0",
+  "persona": "partial_understanding",
+  "scenario": "ems_ev_boost_under_parent",
+  "knowledge_condition": "local",
+  "score_mode": "full",
+  "seed": 0,
+  "setup": {
+    "did_setup": true,
+    "active_after": true,
+    "new_subject": {
+      "kind": "new_subject",
+      "subject_id": "ems",
+      "response": "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?",
+      "active": true
+    },
+    "goal": {
+      "kind": "message",
+      "subject_id": null,
+      "response": "Goed, we pakken EV Boost als onderdeel van het EMS. Eerst een korte check: in je eigen woorden — wat doet EV Boost precies, en wat is het verschil met de gewone eco-modus?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [l",
+      "active": true
+    },
+    "subject_id_after": "ems"
+  },
+  "sim_health": {
+    "unique_learner_lines": 8,
+    "n_turns": 8,
+    "unique_ratio": 1.0,
+    "mode": "curriculum",
+    "n_judge_turns": 8,
+    "n_active_turns": 8,
+    "setup_active": true
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "intent": "answer",
+      "learner": "Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Ik wil dat antwoord niet uit mijn hoofd geven, want het hangt af van de exacte regels in jouw EMS. Kijk even in `local:ems.md` naar het stuk over “EV Boost zonder import” en “eco-reserve”. Welke voorwaarde staat daar als eerste bepalend voor of de auto mag laden zonder zon?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 562,
+          "prompt_eval_count": 7187,
+          "total_s": 18.73,
+          "prompt_eval_s": 6.752,
+          "eval_s": 11.324,
+          "load_s": 0.271,
+          "ttft_s": 6.752,
+          "out_tok_per_s": 49.6,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "no",
+            "reason": "The learner asks a new question about charging conditions without answering the tutor's request to define EV Boost and its difference from eco-mode.",
+            "analysis": "The learner ignores the specific instruction to explain the concept in their own words and instead pivots to a different question about charging without sun.",
+            "support": null,
+            "support_verified": false,
+            "downgraded": false,
+            "missing": "Definition of EV Boost and comparison with eco-mode",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.054290771484375,
+                    "neutral": 0.6,
+                    "contradiction": 0.87353515625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "snippets",
+                  "contra_score": 0.87353515625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 4,
+                  "best_ce_score": -10.768039016723632,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.95,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.054290771484375,
+                          "neutral": 0.8017578125,
+                          "contradiction": 0.1439208984375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -9.946750907897949,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -9.946750907897949,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.031951904296875,
+                          "neutral": 0.70703125,
+                          "contradiction": 0.2607421875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -10.33980110168457,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -10.33980110168457,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.0430908203125,
+                          "neutral": 0.380126953125,
+                          "contradiction": 0.57666015625
+                        },
+                        "label": "contradiction",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -10.570990829467773,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -10.570990829467773,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.019256591796875,
+                          "neutral": 0.83056640625,
+                          "contradiction": 0.1502685546875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -10.670575408935546,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -10.670575408935546,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.00656890869140625,
+                          "neutral": 0.1197509765625,
+                          "contradiction": 0.87353515625
+                        },
+                        "label": "contradiction",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -10.768039016723632,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -10.768039016723632,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.038970947265625,
+                          "neutral": 0.591796875,
+                          "contradiction": 0.369140625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.272965698242187,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.272965698242187,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 4,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -10.768039016723632,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.95,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_no_change",
+                  "atomic_text": "Ik wil verder over EV Boost, onder EMS.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "heuristic",
+              "n_checkable": 1
+            },
+            "counter_quote": null,
+            "merged_analyze": true
+          },
+          "turn_intent": "side_question",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "claim_clarify_resolved": "other",
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon? In je eigen woorden — wat doet EV Boost precies, en wat is het verschil met de gewone eco-modus? ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 53.496
+        }
+      }
+    },
+    {
+      "turn": 1,
+      "intent": "answer",
+      "learner": "Ik denk dat de eerste voorwaarde is dat de batterijpacks nog boven de ingestelde reservegrens moeten zitten. Pas als die reserve is aangevuld, mag de auto laden zonder dat er zonneproductie nodig is.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Die bewering houdt zo niet stand volgens de bron. Als de packs wél genoeg reserve hebben, waarom zou de auto dan niet mogen laden terwijl de zon nog te laag is?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 673,
+          "prompt_eval_count": 7764,
+          "total_s": 19.82,
+          "prompt_eval_s": 7.268,
+          "eval_s": 11.874,
+          "load_s": 0.292,
+          "ttft_s": 7.268,
+          "out_tok_per_s": 56.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "yes",
+            "reason": "The evidence states that solar production (specifically a minimum threshold) is the primary condition for charging, and packs do not fill the gap if solar is insufficient.",
+            "analysis": "The learner claims battery reserve is the first condition, but the source evidence explicitly states 'het doel is de zon' (the goal is the sun) and that packs do not compensate for low solar output, contradicting the learner's assertion.",
+            "support": "Zon van 900 W start de auto niet: het doel is de zon, en die zit onder 1380 W. De packs vullen dat gat niet.",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "Recognition that solar production is the primary determinant, not just the battery reserve.",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "claim": "false",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0010652542114257812,
+                    "neutral": 0.9951171875,
+                    "contradiction": 0.003688812255859375
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "local_ok",
+                  "contra_score": 0.003688812255859375,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 3,
+                  "best_ce_score": -11.039370803833007,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.0,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.0006051063537597656,
+                          "neutral": 0.998046875,
+                          "contradiction": 0.0014009475708007812
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -8.12476089477539,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -8.12476089477539,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.0006933212280273438,
+                          "neutral": 0.9970703125,
+                          "contradiction": 0.0020999908447265625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -9.34223201751709,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -9.34223201751709,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.0009245872497558594,
+                          "neutral": 0.99658203125,
+                          "contradiction": 0.002719879150390625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -9.720793991088867,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -9.720793991088867,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0010652542114257812,
+                          "neutral": 0.9951171875,
+                          "contradiction": 0.003688812255859375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -11.039370803833007,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -11.039370803833007,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0007467269897460938,
+                          "neutral": 0.99560546875,
+                          "contradiction": 0.0034942626953125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -11.060262947082519,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -11.060262947082519,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.0008749961853027344,
+                          "neutral": 0.99609375,
+                          "contradiction": 0.003253936767578125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.098225860595702,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.098225860595702,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 3,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -11.039370803833007,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.0,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "Ik denk dat de eerste voorwaarde is dat de batterijpacks nog boven de ingestelde reservegrens moeten zitten.",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.038482666015625,
+                    "neutral": 0.8017578125,
+                    "contradiction": 0.15966796875
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "query",
+                  "contra_score": 0.15966796875,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 1,
+                  "best_ce_score": -10.623511581420898,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.0,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.030242919921875,
+                          "neutral": 0.83837890625,
+                          "contradiction": 0.1314697265625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -9.611562042236327,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -9.611562042236327,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.038482666015625,
+                          "neutral": 0.8017578125,
+                          "contradiction": 0.15966796875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -10.623511581420898,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -10.623511581420898,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.028900146484375,
+                          "neutral": 0.86376953125,
+                          "contradiction": 0.10748291015625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -11.172592430114745,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -11.172592430114745,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0416259765625,
+                          "neutral": 0.814453125,
+                          "contradiction": 0.1441650390625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -11.241262702941894,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -11.241262702941894,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.005512237548828125,
+                          "neutral": 0.98095703125,
+                          "contradiction": 0.01377105712890625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -11.272318153381347,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -11.272318153381347,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.023681640625,
+                          "neutral": 0.88330078125,
+                          "contradiction": 0.093017578125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.287754325866699,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.287754325866699,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 1,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -10.623511581420898,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.0,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "Pas als die reserve is aangevuld, mag de auto laden zonder dat er zonneproductie nodig is.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "heuristic",
+              "n_checkable": 2
+            },
+            "counter_quote": "Zon van 900 W start de auto niet: het doel is de zon, en die zit onder 1380 W. De packs vullen dat gat niet.",
+            "merged_analyze": true
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "incorrect",
+          "claim_clarify_resolved": "other",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik denk dat de eerste voorwaarde is dat de batterijpacks nog boven de ingestelde reservegrens moeten zitten. Pas als die reserve is aangevuld, mag de auto laden zonder dat er zonneproductie n",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 60.052
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "intent": "wrong_confident",
+      "learner": "Nee, want EV Boost kan alleen als er zonneproductie is. Zonder zon is er simpelweg geen stroom om mee te werken, dus de auto mag dan niet laden.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Die bewering houdt zo niet stand volgens de bron. Als je die keuze maakt en de packs staan boven de keep, wat is dan volgens de bron de enige knop die je nog hebt om de laadstroom te bepalen?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 708,
+          "prompt_eval_count": 7860,
+          "total_s": 20.77,
+          "prompt_eval_s": 7.388,
+          "eval_s": 12.709,
+          "load_s": 0.262,
+          "ttft_s": 7.388,
+          "out_tok_per_s": 55.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "yes",
+            "reason": "The learner incorrectly asserts that EV Boost requires solar production, whereas the evidence explicitly describes a mode ('EV Boost, no import') where packs feed the car without solar input, relying on the EMS not forcing discharge watts b",
+            "analysis": "The learner's claim directly contradicts the source evidence which defines a specific mode ('no import') where the car is fed by the packs, not the sun.",
+            "support": "Alleen dan mogen de packs de auto voeden. Eco stuurt de auto op de zon. De packs blijven op Auto. Het EMS kan ze geen ontlaadwatt opleggen. De enige knop is de ampère van de auto. De import-boost en de piekvariant gebruiken deze jac",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "Understanding that 'EV Boost, no import' allows the car to charge from the battery packs even when solar production is zero or low, provided the packs have sufficient reserve.",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "claim": "false",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0028533935546875,
+                    "neutral": 0.6,
+                    "contradiction": 0.8291015625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "wiki_ok",
+                  "contra_score": 0.8291015625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 1,
+                  "best_ce_score": -7.538093357086182,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.0,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.0020923614501953125,
+                          "neutral": 0.9814453125,
+                          "contradiction": 0.0166778564453125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -6.960743217468262,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -6.960743217468262,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.0018558502197265625,
+                          "neutral": 0.169189453125,
+                          "contradiction": 0.8291015625
+                        },
+                        "label": "contradiction",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -7.538093357086182,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -7.538093357086182,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.0017423629760742188,
+                          "neutral": 0.9853515625,
+                          "contradiction": 0.0128021240234375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -8.558326988220214,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -8.558326988220214,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0028533935546875,
+                          "neutral": 0.75634765625,
+                          "contradiction": 0.2406005859375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -8.786068229675292,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -8.786068229675292,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0020198822021484375,
+                          "neutral": 0.89453125,
+                          "contradiction": 0.10333251953125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -10.472527770996093,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -10.472527770996093,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.0023860931396484375,
+                          "neutral": 0.93505859375,
+                          "contradiction": 0.0626220703125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -10.882506637573242,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -10.882506637573242,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 1,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -7.538093357086182,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.0,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "Nee, want EV Boost kan alleen als er zonneproductie is.",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0007371902465820312,
+                    "neutral": 0.998046875,
+                    "contradiction": 0.000972747802734375
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "reranked",
+                  "contra_score": 0.000972747802734375,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 4,
+                  "best_ce_score": -11.184685974121093,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.95,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.0006022453308105469,
+                          "neutral": 0.9990234375,
+                          "contradiction": 0.00038504600524902344
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -8.664168624877929,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -8.664168624877929,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.0008053779602050781,
+                          "neutral": 0.99853515625,
+                          "contradiction": 0.0004177093505859375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -9.060500411987304,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -9.060500411987304,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.0007944107055664062,
+                          "neutral": 0.99853515625,
+                          "contradiction": 0.0006594657897949219
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -10.070928840637206,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -10.070928840637206,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0006823539733886719,
+                          "neutral": 0.9990234375,
+                          "contradiction": 0.0004642009735107422
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -11.081971435546874,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -11.081971435546874,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0007371902465820312,
+                          "neutral": 0.998046875,
+                          "contradiction": 0.000972747802734375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -11.184685974121093,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -11.184685974121093,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.0007090568542480469,
+                          "neutral": 0.99853515625,
+                          "contradiction": 0.0005426406860351562
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.213838844299316,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.213838844299316,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 4,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -11.184685974121093,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.95,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "Zonder zon is er simpelweg geen stroom om mee te werken, dus de auto mag dan niet laden.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "heuristic",
+              "n_checkable": 2
+            },
+            "counter_quote": "Alleen dan mogen de packs de auto voeden. Eco stuurt de auto op de zon. De packs blijven op Auto. Het EMS kan ze geen ontlaadwatt opleggen. De enige knop is de ampère van de auto. De import-boost en de piekvariant gebruiken deze jac",
+            "merged_analyze": true
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "incorrect",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Nee, want EV Boost kan alleen als er zonneproductie is. Zonder zon is er simpelweg geen stroom om mee te werken, dus de auto mag dan niet laden. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 62.054
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "intent": "challenge",
+      "learner": "Ik snap dat je op de bron doelt, maar ik zie niet in waarom dat zo zou zijn. Als ik de laadstroom zelf moet instellen, waarom noem je dan de reservegrens als bepalend?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Ik bedoel met die vraag: zoek in de bron de regel voor het profiel “EV Boost, no import”. Welke twee bronnen noemt die regel als eerste voor de opening van P1, en wat zegt de bron over “geplande import” in dat profiel?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 669,
+          "prompt_eval_count": 7703,
+          "total_s": 19.57,
+          "prompt_eval_s": 7.213,
+          "eval_s": 11.674,
+          "load_s": 0.275,
+          "ttft_s": 7.213,
+          "out_tok_per_s": 57.3,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "off_target_streak": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "no",
+            "reason": "The learner questions the tutor's premise instead of answering the specific question about which button determines the charge current.",
+            "analysis": "The learner challenges the logic regarding the 'reservegrens' rather than providing the factual answer requested by the tutor based on the source evidence.",
+            "support": null,
+            "support_verified": false,
+            "downgraded": false,
+            "missing": "The specific button name or ID (e.g., 'EV Boost, no import') that the tutor asked for.",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0009627342224121094,
+                    "neutral": 0.81298828125,
+                    "contradiction": 0.1861572265625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "status",
+                  "contra_score": 0.1861572265625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 1,
+                  "best_ce_score": -8.71354034423828,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.95,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.00046443939208984375,
+                          "neutral": 0.98388671875,
+                          "contradiction": 0.0157623291015625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -7.493352203369141,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -7.493352203369141,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.0009627342224121094,
+                          "neutral": 0.81298828125,
+                          "contradiction": 0.1861572265625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -8.71354034423828,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -8.71354034423828,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.0005083084106445312,
+                          "neutral": 0.99169921875,
+                          "contradiction": 0.00777435302734375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -8.746291427612304,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -8.746291427612304,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.0004744529724121094,
+                          "neutral": 0.9912109375,
+                          "contradiction": 0.00823211669921875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -9.616498260498046,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -9.616498260498046,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0005922317504882812,
+                          "neutral": 0.98681640625,
+                          "contradiction": 0.01263427734375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -10.088034896850585,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -10.088034896850585,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0005526542663574219,
+                          "neutral": 0.98583984375,
+                          "contradiction": 0.01361846923828125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.170372276306152,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.170372276306152,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 1,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -8.71354034423828,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.95,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_no_change",
+                  "atomic_text": "Ik snap dat je op de bron doelt, maar ik zie niet in waarom dat zo zou zijn.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "heuristic",
+              "n_checkable": 1
+            },
+            "counter_quote": null,
+            "merged_analyze": true
+          },
+          "turn_intent": "challenges_tutor",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik snap dat je op de bron doelt, maar ik zie niet in waarom dat zo zou zijn. Als ik de laadstroom zelf moet instellen, waarom noem je dan de reservegrens als bepalend? Correct the misconcepti",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 55.075
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "intent": "partial",
+      "learner": "Ik snap dat de zonne-energie niet de enige bron is, want ik weet dat laden mag zonder zon zolang de reserve er is. Maar ik weet niet precies welke twee bronnen de regel als eerste noemt voor P1, en of die \"geplande import\" dan wel of niet mag.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat kan ik op basis van de bron niet bevestigen. Nu even de bron: voor het profiel “EV Boost, no import” staat er dat de opening van P1 komt uit packs, zon en huis, en dat er geen geplande import mag. Welke van die drie bronnen is dus de enige die je wél mag gebruiken als de zon nul is en de packs boven de keep staan?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 748,
+          "prompt_eval_count": 7705,
+          "total_s": 21.93,
+          "prompt_eval_s": 7.232,
+          "eval_s": 14.026,
+          "load_s": 0.266,
+          "ttft_s": 7.232,
+          "out_tok_per_s": 53.3,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "off_target_streak": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "no",
+            "reason": "The learner admits to not knowing the answer and asks for clarification instead of attempting to answer the specific question.",
+            "analysis": "The learner explicitly states they do not know the answer and asks for help, which maps to asking for clarification rather than providing an answer.",
+            "support": null,
+            "support_verified": false,
+            "downgraded": false,
+            "missing": "The specific identification of the two sources and the status of planned import.",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0021038055419921875,
+                    "neutral": 0.84716796875,
+                    "contradiction": 0.1510009765625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "snippets",
+                  "contra_score": 0.1510009765625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 3,
+                  "best_ce_score": -10.227502136230468,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.95,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.0018301010131835938,
+                          "neutral": 0.9482421875,
+                          "contradiction": 0.0499267578125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -9.492701797485351,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -9.492701797485351,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.0014753341674804688,
+                          "neutral": 0.95849609375,
+                          "contradiction": 0.04022216796875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -10.008238105773925,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -10.008238105773925,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.0015592575073242188,
+                          "neutral": 0.927734375,
+                          "contradiction": 0.07049560546875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -10.220608978271484,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -10.220608978271484,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.0021038055419921875,
+                          "neutral": 0.84716796875,
+                          "contradiction": 0.1510009765625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -10.227502136230468,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -10.227502136230468,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0014905929565429688,
+                          "neutral": 0.95556640625,
+                          "contradiction": 0.043182373046875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -10.907834320068359,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -10.907834320068359,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0016450881958007812,
+                          "neutral": 0.943359375,
+                          "contradiction": 0.05499267578125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.249432830810546,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.249432830810546,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 3,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -10.227502136230468,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.95,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_no_change",
+                  "atomic_text": "Ik snap dat de zonne-energie niet de enige bron is, want ik weet dat laden mag zonder zon zolang de reserve er is.",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.16748046875,
+                    "neutral": 0.6416015625,
+                    "contradiction": 0.190673828125
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "local_ok",
+                  "contra_score": 0.190673828125,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 5,
+                  "best_ce_score": -11.226965217590331,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.95,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.100830078125,
+                          "neutral": 0.7578125,
+                          "contradiction": 0.1414794921875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -8.853464393615722,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -8.853464393615722,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.166259765625,
+                          "neutral": 0.68017578125,
+                          "contradiction": 0.1536865234375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -9.552731781005859,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -9.552731781005859,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.134765625,
+                          "neutral": 0.7080078125,
+                          "contradiction": 0.157470703125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -10.581954269409179,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -10.581954269409179,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.1324462890625,
+                          "neutral": 0.6953125,
+                          "contradiction": 0.1724853515625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -10.938464431762695,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -10.938464431762695,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.1507568359375,
+                          "neutral": 0.7001953125,
+                          "contradiction": 0.1490478515625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -11.17905548095703,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -11.17905548095703,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.16748046875,
+                          "neutral": 0.6416015625,
+                          "contradiction": 0.190673828125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.226965217590331,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.226965217590331,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 5,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -11.226965217590331,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.95,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_no_change",
+                  "atomic_text": "ik weet niet precies welke twee bronnen de regel als eerste noemt voor P1, en of die \"geplande import\" dan wel of niet mag.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "heuristic",
+              "n_checkable": 2
+            },
+            "counter_quote": null,
+            "merged_analyze": true
+          },
+          "turn_intent": "asks_clarification",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "claim_clarify_resolved": "other",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik snap dat de zonne-energie niet de enige bron is, want ik weet dat laden mag zonder zon zolang de reserve er is. Maar ik weet niet precies welke twee bronnen de regel als eerste noemt voor ",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 61.697
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "intent": "answer",
+      "learner": "Dan is het dus de zon. Als die nul is, heb ik geen bron over om P1 te openen, want import mag niet en de packs zijn er alleen voor de auto.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Die bewering houdt zo niet stand volgens de bron. De bron noemt expliciet 'packs, zon en huis' als bronnen voor P1, dus de packs zijn wél een geldige bron. Als de zon nul is, welke van de overgebleven twee bronnen (packs of huis) zou dan volgens de regel de laadstroom kunnen leveren?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 739,
+          "prompt_eval_count": 8046,
+          "total_s": 20.98,
+          "prompt_eval_s": 7.551,
+          "eval_s": 12.731,
+          "load_s": 0.269,
+          "ttft_s": 7.551,
+          "out_tok_per_s": 58.0,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "yes",
+            "reason": "The learner incorrectly claims the packs are only for the car, contradicting the evidence that P1 opening comes from packs, sun, and house.",
+            "analysis": "The learner misinterprets the role of the packs and fails to identify the 'house' as the valid source when sun is zero.",
+            "support": "Verse P1: opening uit packs, zon en huis... Geen geplande import",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "Correct identification of the house (huis) as the remaining source.",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "claim": "false",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.01525115966796875,
+                    "neutral": 0.6,
+                    "contradiction": 0.92724609375
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "status",
+                  "contra_score": 0.92724609375,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -6.12907865524292,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.0,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.0050506591796875,
+                          "neutral": 0.06768798828125,
+                          "contradiction": 0.92724609375
+                        },
+                        "label": "contradiction",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -6.12907865524292,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -6.12907865524292,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.0082550048828125,
+                          "neutral": 0.75830078125,
+                          "contradiction": 0.2333984375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -7.024339942932129,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -7.024339942932129,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.01525115966796875,
+                          "neutral": 0.8349609375,
+                          "contradiction": 0.149658203125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -7.31598690032959,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -7.31598690032959,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.01220703125,
+                          "neutral": 0.464111328125,
+                          "contradiction": 0.52392578125
+                        },
+                        "label": "contradiction",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -7.528705863952637,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -7.528705863952637,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.004787445068359375,
+                          "neutral": 0.97509765625,
+                          "contradiction": 0.019927978515625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -8.228153972625732,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -8.228153972625732,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0072174072265625,
+                          "neutral": 0.403564453125,
+                          "contradiction": 0.58935546875
+                        },
+                        "label": "contradiction",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -8.57488182067871,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -8.57488182067871,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 0,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -6.12907865524292,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.0,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "Dan is het dus de zon.",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0006775856018066406,
+                    "neutral": 0.984375,
+                    "contradiction": 0.0147857666015625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "wiki_ok",
+                  "contra_score": 0.0147857666015625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 2,
+                  "best_ce_score": -10.417779235839843,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.0,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.0006804466247558594,
+                          "neutral": 0.99853515625,
+                          "contradiction": 0.0008687973022460938
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -8.647460250854492,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -8.647460250854492,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0008459091186523438,
+                          "neutral": 0.9970703125,
+                          "contradiction": 0.002063751220703125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -10.362202911376952,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -10.362202911376952,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.0006775856018066406,
+                          "neutral": 0.984375,
+                          "contradiction": 0.0147857666015625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -10.417779235839843,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -10.417779235839843,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.0007758140563964844,
+                          "neutral": 0.99072265625,
+                          "contradiction": 0.00835418701171875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -10.511961250305175,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -10.511961250305175,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0006928443908691406,
+                          "neutral": 0.99267578125,
+                          "contradiction": 0.006580352783203125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -10.982566146850585,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -10.982566146850585,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.0005884170532226562,
+                          "neutral": 0.98779296875,
+                          "contradiction": 0.0115814208984375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.307259826660156,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.307259826660156,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 2,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -10.417779235839843,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.0,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.0\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "Als die nul is, heb ik geen bron over om P1 te openen, want import mag niet en de packs zijn er alleen voor de auto.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "heuristic",
+              "n_checkable": 2
+            },
+            "counter_quote": "Verse P1: opening uit packs, zon en huis... Geen geplande import",
+            "merged_analyze": true
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "incorrect",
+          "claim_clarify_resolved": "other",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "om P1 te openen Dan is het dus de zon. Als die nul is, heb ik geen bron over om P1 te openen, want import mag niet en de packs zijn er alleen voor de auto. ev boost no import ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 59.989
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "intent": "already_said",
+      "learner": "Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je vraagt om een getalvoorbeeld voor de prioriteit tussen Boost en Eco. In je eigen woorden: wat doet EV Boost precies, en wat is het verschil met de gewone eco-modus?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 797,
+          "prompt_eval_count": 7743,
+          "total_s": 21.19,
+          "prompt_eval_s": 7.274,
+          "eval_s": 13.232,
+          "load_s": 0.276,
+          "ttft_s": 7.274,
+          "out_tok_per_s": 60.2,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "identical_question",
+          "draft": "Ik gebruik de bron niet om een getalvoorbeeld te verzinnen dat er niet in staat, want dat zou onjuist kunnen zijn. De bron bevestigt wél dat 'packs, zon en huis' de bronnen zijn voor P1 in het profiel 'EV Boost, no import'. Als de zon nul is, welke van de overgebleven twee bronnen (packs of huis) zou dan volgens de regel de laadstroom kunnen leveren?",
+          "draft_question": "Als de zon nul is, welke van de overgebleven twee bronnen (packs of huis) zou dan volgens de regel de laadstroom kunnen leveren?",
+          "judge_called": false,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "no",
+            "reason": "The learner ignores the specific question about which source supplies current when the sun is zero and instead asks for a general explanation with an example.",
+            "analysis": "The learner did not answer the tutor's specific question about the priority between packs and house when the sun is zero, but rather asked for a different type of explanation (numerical example of priority).",
+            "support": null,
+            "support_verified": false,
+            "downgraded": false,
+            "missing": "An answer identifying either packs or house as the source supplying current when the sun is zero.",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0009713172912597656,
+                    "neutral": 0.9951171875,
+                    "contradiction": 0.0040435791015625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "snippets",
+                  "contra_score": 0.0040435791015625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 3,
+                  "best_ce_score": -9.648356704711913,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.95,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0013399124145507812,
+                          "neutral": 0.998046875,
+                          "contradiction": 0.0007634162902832031
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -7.2631056594848635,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -7.2631056594848635,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.001186370849609375,
+                          "neutral": 0.998046875,
+                          "contradiction": 0.0010013580322265625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -9.46228816986084,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -9.46228816986084,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.00162506103515625,
+                          "neutral": 0.998046875,
+                          "contradiction": 0.000537872314453125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -9.634310989379882,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -9.634310989379882,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.0009713172912597656,
+                          "neutral": 0.9951171875,
+                          "contradiction": 0.0040435791015625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -9.648356704711913,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -9.648356704711913,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.0007953643798828125,
+                          "neutral": 0.998046875,
+                          "contradiction": 0.0010356903076171875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -9.713012008666992,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -9.713012008666992,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0020465850830078125,
+                          "neutral": 0.99658203125,
+                          "contradiction": 0.0014047622680664062
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.244962005615234,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.244962005615234,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 3,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -9.648356704711913,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.95,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_no_change",
+                  "atomic_text": "Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "heuristic",
+              "n_checkable": 1
+            },
+            "counter_quote": null,
+            "merged_analyze": true
+          },
+          "turn_intent": "asks_clarification",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "Boost versus Eco Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld. ev boost no import ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 59.973
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "intent": "answer",
+      "learner": "Ik snap dat EV Boost de batterijen leegtrekt naar de auto, maar ik twijfel of dat echt alleen kan als er zonneproductie is.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je twijfel is terecht, maar de bron zegt het tegenovergestelde: bij 'EV Boost, no import' mag de auto wél uit de packs laden, en de zon is dan niet de enige bron. Als je nu een situatie hebt waarin de zon 0 W produceert, de packs 50% vol zijn en de auto 10 A nodig heeft: mag de EMS de auto dan uit de packs laten laden, of moet de EMS wachten tot er weer zon is?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 849,
+          "prompt_eval_count": 7591,
+          "total_s": 23.01,
+          "prompt_eval_s": 7.119,
+          "eval_s": 15.221,
+          "load_s": 0.273,
+          "ttft_s": 7.119,
+          "out_tok_per_s": 55.8,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "no",
+            "reason": "The learner expresses doubt about a condition rather than answering the question about what EV Boost does and how it differs from Eco.",
+            "analysis": "The learner is asking for clarification on a constraint (solar production) instead of providing the requested definition and comparison.",
+            "support": null,
+            "support_verified": false,
+            "downgraded": false,
+            "missing": "Explanation of EV Boost's function and the specific difference from Eco mode.",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0016384124755859375,
+                    "neutral": 0.94873046875,
+                    "contradiction": 0.049652099609375
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "snippets",
+                  "contra_score": 0.049652099609375,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 4,
+                  "best_ce_score": -11.25910976409912,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "evidence_bag": {
+                    "decision": "not_in_evidence",
+                    "quote": "",
+                    "confidence": 0.95,
+                    "grounded": false,
+                    "backend": "llm",
+                    "model": "qwen3.8:27b",
+                    "bag_chars": 270,
+                    "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                    "ungrounded_blocked": false
+                  },
+                  "evidence_bag_applied": false,
+                  "detail": {
+                    "per_premise": [
+                      {
+                        "premise": "query",
+                        "scores": {
+                          "entailment": 0.0012331008911132812,
+                          "neutral": 0.9814453125,
+                          "contradiction": 0.017303466796875
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 0,
+                        "ce_score": -10.34217861175537,
+                        "support_ce_rank": 0,
+                        "support_ce_score": -10.34217861175537,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "status",
+                        "scores": {
+                          "entailment": 0.001766204833984375,
+                          "neutral": 0.96435546875,
+                          "contradiction": 0.0338134765625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 1,
+                        "ce_score": -10.779536514282226,
+                        "support_ce_rank": 1,
+                        "support_ce_score": -10.779536514282226,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "wiki_ok",
+                        "scores": {
+                          "entailment": 0.001194000244140625,
+                          "neutral": 0.97705078125,
+                          "contradiction": 0.02197265625
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 2,
+                        "ce_score": -10.855228691101074,
+                        "support_ce_rank": 2,
+                        "support_ce_score": -10.855228691101074,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "local_ok",
+                        "scores": {
+                          "entailment": 0.0012655258178710938,
+                          "neutral": 0.97412109375,
+                          "contradiction": 0.024444580078125
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 3,
+                        "ce_score": -11.253590850830077,
+                        "support_ce_rank": 3,
+                        "support_ce_score": -11.253590850830077,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "snippets",
+                        "scores": {
+                          "entailment": 0.0016384124755859375,
+                          "neutral": 0.94873046875,
+                          "contradiction": 0.049652099609375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 4,
+                        "ce_score": -11.25910976409912,
+                        "support_ce_rank": 4,
+                        "support_ce_score": -11.25910976409912,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      },
+                      {
+                        "premise": "reranked",
+                        "scores": {
+                          "entailment": 0.0014600753784179688,
+                          "neutral": 0.95947265625,
+                          "contradiction": 0.03900146484375
+                        },
+                        "label": "neutral",
+                        "overlap": 0,
+                        "ce_rank": 5,
+                        "ce_score": -11.288493423461913,
+                        "support_ce_rank": 5,
+                        "support_ce_score": -11.288493423461913,
+                        "refute_ce_rank": null,
+                        "refute_ce_score": null
+                      }
+                    ],
+                    "best_ce_rank": 4,
+                    "dual_path": false,
+                    "refute_query": null,
+                    "best_ce_score": -11.25910976409912,
+                    "ce_available": true,
+                    "sentence_reranked": true,
+                    "evidence_bag": {
+                      "decision": "not_in_evidence",
+                      "quote": "",
+                      "confidence": 0.95,
+                      "grounded": false,
+                      "backend": "llm",
+                      "model": "qwen3.8:27b",
+                      "bag_chars": 270,
+                      "raw": "{\n  \"decision\": \"not_in_evidence\",\n  \"quote\": \"\",\n  \"confidence\": 0.95\n}",
+                      "ungrounded_blocked": false
+                    },
+                    "evidence_bag_applied": false
+                  },
+                  "reason": "nli_no_change",
+                  "atomic_text": "Ik snap dat EV Boost de batterijen leegtrekt naar de auto, maar ik twijfel of dat echt alleen kan als er zonneproductie is.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "heuristic",
+              "n_checkable": 1
+            },
+            "counter_quote": null,
+            "merged_analyze": true
+          },
+          "turn_intent": "asks_clarification",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "claim_clarify_resolved": "other",
+          "evidence_status": "found",
+          "evidence_query": "auto Ik snap dat EV Boost de batterijen leegtrekt naar de auto, maar ik twijfel of dat echt alleen kan als er zonneproductie is. ev boost no import ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 58.14
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "n_turns": 8,
+    "n_ok": 8,
+    "kinds": {
+      "message": 8
+    },
+    "intents": {
+      "answer": 4,
+      "wrong_confident": 1,
+      "challenge": 1,
+      "partial": 1,
+      "already_said": 1
+    },
+    "subject_choice_rate": 0.0,
+    "sources_footer_rate": 1.0,
+    "mean_response_len": 351.625,
+    "false_reject_candidates": 2
+  },
+  "rubric": {
+    "overall": 0.982,
+    "n_turns": 8,
+    "n_meta_deflections": 0,
+    "unique_learner_lines": 8,
+    "dimensions": {
+      "responds_to_tutor": 0.929,
+      "no_empty_loop": 1.0,
+      "low_meta_deflection": 1.0,
+      "tutor_sources": 1.0
+    }
+  }
+}

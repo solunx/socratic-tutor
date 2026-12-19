@@ -1,0 +1,299 @@
+========================================================================
+session_id=beginner__ems_eco_basics__seed0
+persona=beginner  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=None): Goed, we beginnen bij de 6A-rem. In je eigen woorden: wat doet die 6A-rem precies in je EMS?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat d batterij bijlevert bovenop d zon
+T (message subj=None): Dat klopt niet: 6A is geen extra vermogen dat de batterij bovenop de zon bijlevert, maar een stroomdrempel die bepaalt of een auto mag starten of moet stoppen. Als de bekende zon onder 300 W zit, stopt een lopende auto; tussen 300 W en 6 A stopt ook een zelfstart. In welke situatie zou je EMS dan wél mogen doorgaan met een sessie die het zelf op zon heeft gestart?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect: The learner incorrectly defines 6A as extra battery power, whereas the evidence presents it as a threshold/limit for stopping or starting conditions based on solar input.
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer en lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=None): Dat is een eerlijke onzekerheid. Als je een lopende auto hebt en de bekende zon daalt naar 250 W, wat verwacht je dan dat het EMS doet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain: The learner expresses uncertainty and fails to provide the specific condition requested.
+
+L (hint_request): Ik snap ht nog niet helemaal — mag ik en kleine hint, zonder ht hele antwoord?
+T (message subj=None): Begrepen, je wilt de hint niet als vol antwoord. Kijk naar de startbron: een lopende auto, bekende zon 250 W, sessie gestart door de gebruiker. Wat verwacht je dan dat het EMS doet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als d som net boven d reserve zit.
+T (message subj=None): Dat klopt: een stilstaande auto start niet onder 6 A, ook niet als de som net boven de reserve zit. Nu de lopende auto: als de bekende zon daalt naar 250 W, wat verwacht je dan dat het EMS doet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct: The learner correctly cites the rule from the evidence regarding stationary cars under 6 A.
+
+L (partial): De 6A-rem voorkomt dat d auto 's nachts d batterijen leegtrekt tot d reserve. — daar ben ik nog onzeker over.
+T (message subj=None): Je noemt de 6A-rem als nachtpreventie. Wat is volgens jou het exacte moment waarop die rem ingrijpt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain: The learner discusses a different mechanism (6A brake/battery reserve) not covered in the evidence and fails to state the expected action at 250 W.
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als d som net boven d reserve zit. (nog eens kort)
+T (message subj=None): Je hebt de stilstaande auto goed aangegeven, maar de vraag ging over het remmen van een rijdende auto. Je hebt tot nu toe niets concreet aangetoond. Wil je dit afsluiten met een korte samenvatting van wat je hebt laten zien?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target: The learner correctly states the condition for a stationary car but fails to address the specific moment of braking for a running car as requested.
+
+L (challenge): Je blijft op d 300 W / lopende-auto-vraag hangen terwijl ik over d stilstaande auto en 6A praat. Je vroeg net over hebt.
+T (message subj=None): Je hebt gelijk dat ik de focus verloor op jouw punt over de stilstaande auto en 6A. Ik ga nu direct op jouw specifieke situatie ingaan. Wat is voor jou het belangrijkste verschil in de werking van de accu tussen een stilstaande en een rijdende auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain: The message is a meta-complaint about the conversation focus rather than the requested summary, and the specific interaction history claimed is not in the evidence.
+
+========================================================================
+session_id=beginner__ems_ev_boost_under_parent__seed0
+persona=beginner  scenario=ems_ev_boost_under_parent  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=None): Goed, we pakken EV Boost onder EMS op.
+
+Je vraagt wanneer de auto mag laden zonder zon. In de bron die ik heb, staat dat EV Boost zonder import de packs *ontlaadt* tot de ingestelde rest. Dat klinkt tegenstrijdig met 'laden'.
+
+Wat is het verschil in jouw hoofd tussen 'laden' en 'ontladen' in deze context?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten.
+T (message subj=None): Dit klinkt tegenstrijdig met de bron die ik heb, waarin staat dat EV Boost zonder import de packs *ontlaadt* tot de ingestelde rest. Als de packs boven de reserve zitten, wat doet het systeem dan volgens jou met die energie?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): EV Boost kan allen als er zonneproductie is
+T (message subj=None): Dat klopt: EV Boost is afhankelijk van zonneproductie. Als er dus wél zon is, maar de auto staat stil, wat is dan de voorwaarde die moet gelden voordat de auto mag laden?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (challenge): Dit is EV Boost, gen Eco: er is gen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over boost.
+T (message subj=None): Je koppelt EV Boost aan de 6A-startdrempel, net als in Gen Eco. Als de zon precies op die 6A-drempel staat en de auto staat stil, mag de auto dan laden of niet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar d auto — daar ben ik nog onzeker over.
+T (message subj=None): Je zegt dat je onzeker bent over het leegtrekken van de batterijen. De bron zegt dat EV Boost de packs ontlaadt tot de ingestelde rest. Wat is het verschil tussen 'ontladen tot de ingestelde rest' en 'volledig leegtrekken' in dit systeem?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij Eco geldt en andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar d auto binnen d reservegrens.
+T (message subj=None): Je hebt de kern van Boost al benoemd: het is bewust laden binnen de reservegrens. De bron noemt als voorwaarde voor laden 'geen 6A-startdrempel op zon'. Wat is het verschil in gedrag tussen een systeem dat wél zo'n drempel heeft en een systeem dat die drempel niet heeft, als de zon precies op die waarde staat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=None): Ik leg het kort uit: in dit systeem heeft de 6A-drempel alleen zeggenschap over het starten van een *Eco*-sessie. Voor *Boost* geldt die startdrempel niet; Boost mag laden zolang de batterij nog boven de ingestelde reserve blijft. Stel dat de zon precies 6A levert en de reserve 20% is: Eco start niet, maar Boost mag wel laden tot die 20%.
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten. (nog eens kort)
+T (message subj=None): Kort: EV Boost laadt de auto zolang de batterij boven de ingestelde reserve blijft; de 6A-zondrempel geldt daar niet voor.
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+========================================================================
+session_id=critical__ems_eco_basics__seed0
+persona=critical  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (new_subject subj=ems_eco_6a_rem): Nieuw onderwerp: EMS Eco & 6A-rem. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (clarify subj=None): Ik wil even zeker weten dat ik je goed begrijp: bedoel je dat 6A de extra stroom is die de batterij levert bovenop wat de zonnepanelen op dat moment produceren?
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=None): Duidelijk: je zit vast bij de stop-conditie voor een lopende auto. Ik geef je even de feitelijke regel: een lopende auto stopt als de bekende zon onder 300 W zit, en een zelfstart stopt ook tussen 300 W en 6 A. Alleen een sessie die het EMS zelf op zon startte, mag dat gat kort overbruggen.
+
+Nu een nieuwe situatie: een lopende auto heeft 400 W zon en de batterij levert 5 A. Stopt die auto dan wel of niet, en waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=None): Kleine hint: de stopregel voor een lopende auto kijkt alleen naar de bekende zon, niet naar de 6A of de batterij. Als de zon 400 W is, valt die dan wel of niet onder de drempel van 300 W?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=None): Je koppelt de startregel voor een stilstaande auto aan de lopende stopregel. Wat is het verschil in wat de auto in die twee situaties moet overwinnen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=None): Je koppelt de 6A-rem aan de batterij-reserve. Maar de startregel voor een stilstaande auto is: onder 6 A blijft de auto uit, ook als de som net boven de reserve zit. Wat is het verschil tussen een stilstaande auto die moet starten en een lopende auto die stopt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=None): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over rem.
+T (message subj=None): Je hebt gelijk, ik draaide rond de lopende auto terwijl jij over de stilstaande auto praatte. Als een stilstaande auto onder 6 A blijft, start hij niet. Wat is het enige andere voorwaarde die moet kloppen voordat die auto mag starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+========================================================================
+session_id=critical__ems_ev_boost_under_parent__seed0
+persona=critical  scenario=ems_ev_boost_under_parent  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (new_subject subj=ev_boost): Nieuw onderwerp: EV Boost. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.
+T (new_subject subj=ev_boost): Nieuw onderwerp: EV Boost. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (wrong_confident): EV Boost kan alleen als er zonneproductie is
+T (new_subject subj=ev_boost): Nieuw onderwerp: EV Boost. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (challenge): Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over nieuw.
+T (message subj=None): Klopt, EV Boost is een andere modus dan Eco en de 6A-startdrempel geldt daar niet op dezelfde manier. Je vroeg net over 'nieuw' — wat bedoel je precies? Gaat het over een nieuwe modus, een nieuwe instelling, of iets anders dat je wilt toevoegen of uitleggen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.
+T (new_subject subj=ev_boost): Nieuw onderwerp: EV Boost. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (answer): Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.
+T (new_subject subj=eco_ems_logica): Nieuw onderwerp: Eco EMS Logica. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=None): Ik zie dat je dit al eerder hebt uitgelegd. Om de prioriteit nu concreet te toetsen: stel dat de gemeten zon 200 W is en de ingestelde rest voor Boost 10% is. Welke modus wint dan, en welk getal bepaalt die keuze?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)
+T (message subj=None): Juist, dat klopt: bij EV Boost mag laden zonder zon zolang de packs boven de ingestelde reserve zitten. Nu even kort: stel dat de reserve op 20% staat en de packs nu op 15% staan. Mag de auto dan nog laden via Boost, of niet? En waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+========================================================================
+session_id=confident_wrong__ems_eco_basics__seed0
+persona=confident_wrong  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (new_subject subj=eco): Nieuw onderwerp: Eco. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (message subj=None): Dat klinkt als een sterke aanname. Als 6A extra vermogen is dat de batterij *bijlevert*, dan zou je verwachten dat de batterij stroom afgeeft. Kijk naar de tekenconventie of de richting van de pijl: wat zegt jouw bron over de stroomrichting van die 6A?
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=None): Je hebt het gevoel dat de stop-conditie voor een lopende auto ergens tussen 300 W en 6 A zit. Als je naar de tekst kijkt: wat is het verschil in situatie tussen een auto die al loopt en een die nog moet starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=None): Kijk naar de twee grenzen die in de tekst staan: 300 W en 6 A. Welke van die twee grenzen geldt voor een auto die al loopt, en welke voor een auto die nog moet starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=None): Goed, je hebt de start-conditie voor een stilstaande auto vast. Nu de lopende auto: wat is de exacte voorwaarde waaronder een lopende auto stopt, en hoe verschilt die van de start-conditie?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=None): Dat is een goede intuïtie over het doel. Kijk naar de tekst: wat is het verschil in de stop-conditie tussen een auto die al loopt en een die nog moet starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=None): Begrepen, je wilt het kort en krachtig houden. Je hebt aangegeven dat een stilstaande auto niet start onder 6 A, zelfs als de som net boven de reserve zit. Wil je dat ik hier een korte samenvatting van maak en we ermee stoppen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over begrepen.
+T (message subj=None): Je hebt gelijk, ik heb de draad even kwijt. We stoppen met de lopende auto en focussen puur op de stilstaande auto. Je zei dat een stilstaande auto niet start onder 6 A, ook als de som net boven de reserve zit. Is dat de enige voorwaarde voor het starten van een stilstaande auto, of is er nog iets anders aan de hand?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+========================================================================
+session_id=confident_wrong__ems_ev_boost_under_parent__seed0
+persona=confident_wrong  scenario=ems_ev_boost_under_parent  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (new_subject subj=ev_boost): Nieuw onderwerp: EV Boost. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.
+T (new_subject subj=ev_boost): Nieuw onderwerp: EV Boost. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (wrong_confident): EV Boost kan alleen als er zonneproductie is
+T (new_subject subj=ev_boost): Nieuw onderwerp: EV Boost. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (challenge): Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over nieuw.
+T (message subj=None): Klopt, je hebt gelijk: EV Boost volgt een andere regel dan Eco. In EV Boost ontlaadt het systeem de batterijpakken tot de ingestelde rest, zonder dat de 6A-startdrempel op zon dezelfde rol speelt als in Eco. Nu ik die grens zie: wat is voor jou het belangrijkste verschil in *doel* tussen EV Boost en Eco?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.
+T (message subj=None): Dat is een goede eerste stap: je koppelt EV Boost aan batterijen leegtrekken naar de auto. Nu even de onzekerheid scherper maken: wat is voor jou het verschil tussen 'leegtrekken tot de ingestelde rest' en 'volledig leegtrekken'? En waarom zou je in EV Boost niet altijd tot 0% willen gaan?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.
+T (message subj=None): Goed, je hebt de kern al: Eco draait om zon en de 6A-startdrempel, terwijl EV Boost bewust packs naar de auto stuurt binnen een reservegrens. Nu even toetsen: stel dat de auto staat te laden en de batterijpakken nog 20% hebben, terwijl de ingestelde rest 10% is. Wat zou EV Boost dan doen, en waarom mag het in dit geval wel de packs gebruiken?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=None): Ik leg het kort uit met een getalvoorbeeld. Stel: de auto staat stil, de zonneproduktie is 500 W en de 6A-startdrempel is 300 W. In Eco mag de auto dan starten, omdat de zon boven de drempel zit. In EV Boost is die zon-drempel niet de hoofdregel: als de batterijpakken bijvoorbeeld 20% hebben en de ingestelde rest 10% is, mag Boost de energie naar de auto sturen tot de batterij 10% bereikt. De prioriteit is dus: Eco kijkt eerst naar zon en startdrempel; Boost kijkt naar de ingestelde rest van de batterijpakken.
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)
+T (message subj=None): Kort: EV Boost mag laden zonder zon zolang de packs boven de ingestelde reserve blijven. Nu even toetsen: als de reserve 10% is en de packs op 15% staan, mag Boost dan nog laden? En waarom zou je de reserve niet lager mogen zetten dan de werkelijke minimumlaadstand van de auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md

@@ -1,0 +1,711 @@
+{
+  "session_id": "partial_understanding__ems_eco_basics__seed0",
+  "user_id": "sim_partial_understanding_ems_eco_basics_0",
+  "persona": "partial_understanding",
+  "scenario": "ems_eco_basics",
+  "knowledge_condition": "local",
+  "score_mode": "full",
+  "seed": 0,
+  "setup": {
+    "did_setup": true,
+    "active_after": true,
+    "new_subject": {
+      "kind": "new_subject",
+      "subject_id": "ems",
+      "response": "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?",
+      "active": true
+    },
+    "goal": {
+      "kind": "message",
+      "subject_id": null,
+      "response": "Goed doel. Om te zien waar we starten: in je eigen woorden — wat doet de 'eco-wet' van je EMS, en wanneer mag de auto volgens die wet starten?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /a",
+      "active": true
+    },
+    "subject_id_after": "ems"
+  },
+  "sim_health": {
+    "unique_learner_lines": 8,
+    "n_turns": 8,
+    "unique_ratio": 1.0,
+    "mode": "curriculum",
+    "n_judge_turns": 4,
+    "n_active_turns": 8,
+    "setup_active": true
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "intent": "answer",
+      "learner": "Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Oké, dan beginnen we bij de 6A-rem. In je eigen woorden: wat doet die 'rem' precies, en wanneer zet het EMS hem aan?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 595,
+          "prompt_eval_count": 7203,
+          "total_s": 18.0,
+          "prompt_eval_s": 6.709,
+          "eval_s": 10.77,
+          "load_s": 0.267,
+          "ttft_s": 6.709,
+          "out_tok_per_s": 55.2,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "turn_intent": "off_topic",
+          "turn_correctness": "unknown",
+          "evidence_status": "found",
+          "evidence_query": "Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 48.661
+        }
+      }
+    },
+    {
+      "turn": 1,
+      "intent": "wrong_confident",
+      "learner": "De 6A-rem zorgt dat de batterij niet leegtrekt, en als de auto stilstaat levert de 6A extra vermogen bovenop de zon om de auto te laten starten.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je noemt twee momenten: remmen en starten. Volgens de bron remt het EMS pas als de voorraad daalt en dichter bij de ondergrens komt, en mag een stilstaande auto pas starten als de som de reserve haalt en het doel 1580 W haalt. Beeld je in dat de voorraad op 7,4 kWh staat en de zon 10 A levert: zet het EMS dan de 6A-rem aan, of mag de auto dan nog gewoon de zon volgen?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 800,
+          "prompt_eval_count": 7703,
+          "total_s": 22.25,
+          "prompt_eval_s": 7.169,
+          "eval_s": 14.374,
+          "load_s": 0.272,
+          "ttft_s": 7.169,
+          "out_tok_per_s": 55.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 2,
+          "off_target_streak": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "no",
+            "reason": "The learner's explanation of the mechanism (extra power for starting, preventing emptying via 6A limit) is not found in the source evidence, which describes braking based on reserve levels and allows targets below 6A.",
+            "analysis": "The learner makes two claims: 1) The '6A-rem' prevents the battery from discharging (emptying), and 2) When the car is stationary, the 6A provides extra power on top of the sun to start the car. The source evidence states that braking (remmen) starts when the reserve drops below a specific threshold (0.5 kWh above the lower limit) and that the target current can go below 6A when at or below the lo",
+            "support": null,
+            "support_verified": null,
+            "downgraded": false,
+            "missing": "Evidence supporting the specific mechanism of '6A extra power' for starting or the specific function of 'preventing emptying' via a 6A limit.",
+            "claims": [
+              {
+                "text": "De 6A-rem zorgt dat de batterij niet leegtrekt",
+                "label": "not_supported",
+                "support": null
+              },
+              {
+                "text": "Als de auto stilstaat levert de 6A extra vermogen bovenop de zon om de auto te laten starten",
+                "label": "not_supported",
+                "support": null
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0026531219482421875,
+                    "neutral": 0.99658203125,
+                    "contradiction": 0.0008096694946289062
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Waarom de auto op 25 oktober om 16:45 terug op 6 A ging. - Op of onder de vloer, en de zon dekt geen 6 A: meteen stoppen als de auto trekt. Niet naar 6 A zakken.",
+                  "contra_score": 0.0008096694946289062,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 2,
+                  "best_ce_score": -4.0605878829956055,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "reason": "nli_no_change",
+                  "atomic_text": "De 6A-rem zorgt dat de batterij niet leegtrekt",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": false,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.7,
+                    "neutral": 0.2,
+                    "contradiction": 0.25
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Waarom de auto op 25 oktober om 16:45 terug op 6 A ging. - Op of onder de vloer, en de zon dekt geen 6 A: meteen stoppen als de auto trekt. Niet naar 6 A zakken.",
+                  "contra_score": 0.25,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 4,
+                  "best_ce_score": -2.0956668853759766,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "reason": "nli_ce_blocks_fill_true",
+                  "atomic_text": "Als de auto stilstaat levert de 6A extra vermogen bovenop de zon om de auto te laten starten",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 2
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "De 6A-rem zorgt dat de batterij niet leegtrekt, en als de auto stilstaat levert de 6A extra vermogen bovenop de zon om de auto te laten starten. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 113.051
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "intent": "partial",
+      "learner": "Ik snap dat de auto pas mag starten als die 1580 W haalt, maar bij die 7,4 kWh en 10 A zon weet ik niet zeker of de 6A-rem dan al ingrijpt of dat de auto gewoon mag volgen.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "De 6A-rem is een stop- of limietregel die gekoppeld is aan de gemeten zonnecurrent. In jouw voorbeeld met 7,4 kWh voorraad en 10 A zon: mag de auto dan gewoon de zon blijven volgen, of moet het EMS hem stoppen? Geef één kort argument waarom.\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 706,
+          "prompt_eval_count": 7762,
+          "total_s": 20.29,
+          "prompt_eval_s": 7.235,
+          "eval_s": 12.423,
+          "load_s": 0.261,
+          "ttft_s": 7.235,
+          "out_tok_per_s": 56.8,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "off_target_streak": 1,
+          "turn_intent": "asks_clarification",
+          "turn_correctness": "unknown",
+          "claim_clarify_resolved": "other",
+          "evidence_status": "found",
+          "evidence_query": "Ik snap dat de auto pas mag starten als die 1580 W haalt, maar bij die 7,4 kWh en 10 A zon weet ik niet zeker of de 6A-rem dan al ingrijpt of dat de auto gewoon mag volgen. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 55.146
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "intent": "hint_request",
+      "learner": "Ik denk dat het EMS hem moet stoppen, want als de zon 10 A levert en de auto 6 A nodig heeft, is de rest niet genoeg om de batterij te laden? Kun je een hint geven over de drempelwaarde?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je zit dicht bij de kern: de 6A-rem is geen startrem, maar een stop- of limietregel die ingrijpt op basis van de gemeten zonnecurrent. In je voorbeeld met 7,4 kWh voorraad en 10 A zon: mag de auto dan gewoon de zon blijven volgen, of moet het EMS hem stoppen? Geef één kort argument waarom.\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 785,
+          "prompt_eval_count": 7996,
+          "total_s": 21.19,
+          "prompt_eval_s": 7.459,
+          "eval_s": 13.173,
+          "load_s": 0.28,
+          "ttft_s": 7.459,
+          "out_tok_per_s": 59.6,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "off_target_streak": 1,
+          "turn_intent": "asks_hint",
+          "turn_correctness": "unknown",
+          "evidence_status": "found",
+          "evidence_query": "drempelwaarde Ik denk dat het EMS hem moet stoppen, want als de zon 10 A levert en de auto 6 A nodig heeft, is de rest niet genoeg om de batterij te laden? Kun je een hint geven over de drempelwaarde?",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 61.665
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "intent": "answer",
+      "learner": "Ik denk dat het EMS hem moet stoppen, want de 6A-rem voorkomt dat de batterijen leegtrekken tot de reserve, dus die limiet gaat voorrang boven het extra zonvermogen.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je noemt een limiet die voorrang krijgt, maar de bron noemt '6A-rem' niet als naam voor die voorrang. Bedoel je met '6A-rem' dat het EMS een lopende auto stopt als de gemeten zon onder 6 A zakt, of bedoel je een startdrempel voor een stilstaande auto?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 741,
+          "prompt_eval_count": 8262,
+          "total_s": 19.47,
+          "prompt_eval_s": 7.72,
+          "eval_s": 11.07,
+          "load_s": 0.262,
+          "ttft_s": 7.72,
+          "out_tok_per_s": 66.9,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "repeat",
+          "draft": "Je noemt twee momenten: remmen en starten. Volgens de bron remt het EMS pas als de voorraad daalt en dichter bij de ondergrens komt, en mag een stilstaande auto pas starten als de som de reserve haalt en het doel 1580 W haalt. Beeld je in dat de voorraad op 7,4 kWh staat en de zon 10 A levert: zet het EMS dan de 6A-rem aan, of mag de auto dan nog gewoon de zon volgen?",
+          "draft_question": "Beeld je in dat de voorraad op 7,4 kWh staat en de zon 10 A levert: zet het EMS dan de 6A-rem aan, of mag de auto dan nog gewoon de zon volgen?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "yes",
+            "reason": "The learner answers the question but relies on a '6A-rem' concept not present in the provided source evidence.",
+            "analysis": "The learner claims the EMS must stop the car because the '6A-rem' (6A limit) prevents battery drain to the reserve, taking priority over solar power. The provided source evidence lists specific conditions for stopping or following solar based on solar power (Watts) and battery state (reserve), but it does not mention a '6A-rem' or a 6A current limit as a stopping condition. The evidence shows that",
+            "support": null,
+            "support_verified": null,
+            "downgraded": false,
+            "missing": "Evidence regarding the '6A-rem' or current-based stopping conditions.",
+            "claims": [
+              {
+                "text": "The EMS must stop the car because the 6A-rem prevents battery drain to the reserve, taking priority over solar power.",
+                "label": "not_supported",
+                "support": null
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0023975372314453125,
+                    "neutral": 0.6,
+                    "contradiction": 0.8974609375
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "3. Wat de meter ziet, en wat ze niet ziet. Tussen 300 W en 6 A mag alleen een sessie die het EMS zelf op zon startte nog even blijven, niet langer dan de importwacht.",
+                  "contra_score": 0.8974609375,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 6,
+                  "best_ce_score": -2.618202829360962,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "reason": "nli_no_change",
+                  "atomic_text": "The EMS must stop the car because the 6A-rem prevents battery drain to the reserve, taking priority over solar power.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "drempelwaarde Ik denk dat het EMS hem moet stoppen, want de 6A-rem voorkomt dat de batterijen leegtrekken tot de reserve, dus die limiet gaat voorrang boven het extra zonvermogen. 6a ren ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 110.986
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "intent": "partial",
+      "learner": "Ik bedoel het voor een stilstaande auto: die start pas als de zon boven de 6 A zit. Maar of diezelfde 6 A ook als stoptechniek werkt voor een lopende auto, dat weet ik niet zeker.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Duidelijk: je ziet de 6A-rem dus als startdrempel voor een stilstaande auto. De bron noemt ook een stoptechniek voor een lopende auto, maar die hangt niet aan de 6 A. Welke andere waarde noemt de bron als stoptechniek voor een lopende auto?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 797,
+          "prompt_eval_count": 8428,
+          "total_s": 21.16,
+          "prompt_eval_s": 7.893,
+          "eval_s": 12.517,
+          "load_s": 0.289,
+          "ttft_s": 7.893,
+          "out_tok_per_s": 63.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "repeat",
+          "draft": "Dank voor die precisie: je bedoelt dus een startdrempel voor een stilstaande auto, niet een stopregel voor een lopende auto. Maar de bron noemt '6A-rem' niet als naam voor die startdrempel. Bedoel je met '6A-rem' dat het EMS een lopende auto stopt als de gemeten zon onder 6 A zakt, of bedoel je een startdrempel voor een stilstaande auto?",
+          "draft_question": "Bedoel je met '6A-rem' dat het EMS een lopende auto stopt als de gemeten zon onder 6 A zakt, of bedoel je een startdrempel voor een stilstaande auto?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 3,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "yes",
+            "reason": "The learner clarifies that the '6A-rem' refers to the start condition for a stationary car, which is supported by the evidence.",
+            "analysis": "The learner makes two atomic claims: 1) The 6 A threshold acts as a start condition for a stationary car (supported by evidence stating it starts only if the goal covers 6 A plus 200 W). 2) The learner is unsure if 6 A acts as a stop condition for a running car (this is a statement of uncertainty, not a factual claim to verify, but the underlying question is answered by the evidence which says a r",
+            "support": "Een stilstaande auto start pas als dat doel 6 A plus 200 W dekt",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": null,
+            "claims": [
+              {
+                "text": "A stationary car starts only when the sun is above the 6 A threshold.",
+                "label": "supported",
+                "support": "Een stilstaande auto start pas als dat doel 6 A plus 200 W dekt"
+              },
+              {
+                "text": "The learner is uncertain if 6 A acts as a stop condition for a running car.",
+                "label": "not_supported",
+                "support": null
+              }
+            ],
+            "nli": {
+              "applied": true,
+              "claim": "false",
+              "reason": "atomic_any_false",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "contradiction",
+                  "claim_hint": "false",
+                  "scores": {
+                    "entailment": 0.2,
+                    "neutral": 0.0,
+                    "contradiction": 0.95
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+                  "best_premise": "Een stilstaande auto start pas als de bruikbare som de reserve haalt, de zon minstens 1580 W is, de P1 vers is en er geen import staat.",
+                  "contra_score": 0.95,
+                  "high_contra": true,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -1.1488834619522095,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "true",
+                  "claim": "false",
+                  "reason": "nli_forces_false",
+                  "downgraded": false,
+                  "atomic_text": "A stationary car starts only when the sun is above the 6 A threshold.",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0191650390625,
+                    "neutral": 0.88232421875,
+                    "contradiction": 0.09869384765625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Eco, de gewone wet. | Na die stop | Herstart pas na 3 min uit en 3 min stabiele zon op 1580 W.",
+                  "contra_score": 0.09869384765625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 1,
+                  "best_ce_score": -10.24221420288086,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "true",
+                  "claim": "unverified",
+                  "reason": "nli_ce_blocks_true_on_neutral",
+                  "downgraded": true,
+                  "atomic_text": "The learner is uncertain if 6 A acts as a stop condition for a running car.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "label": "contradiction",
+              "scores": {
+                "entailment": 0.2,
+                "neutral": 0.0,
+                "contradiction": 0.95
+              },
+              "best_premise": "Een stilstaande auto start pas als de bruikbare som de reserve haalt, de zon minstens 1580 W is, de P1 vers is en er geen import staat.",
+              "contra_score": 0.95,
+              "high_contra": true,
+              "ce_ok": true,
+              "best_ce_rank": 0,
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 2
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "incorrect",
+          "claim_clarify_resolved": "other",
+          "evidence_status": "found",
+          "evidence_query": "drempelwaarde Ik bedoel het voor een stilstaande auto: die start pas als de zon boven de 6 A zit. Maar of diezelfde 6 A ook als stoptechniek werkt voor een lopende auto, dat weet ik niet zeker. 6a ren",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 114.307
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "intent": "answer",
+      "learner": "Ik weet het niet zeker, maar ik heb het idee dat het iets met de zon te maken heeft?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je zit goed: de stoptechniek voor een lopende auto hangt inderdaad aan de zon, maar niet aan de 6 A. De bron noemt daar een drempel in watt. Bedoel je met die drempel 300 W, of een andere waarde?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 643,
+          "prompt_eval_count": 8006,
+          "total_s": 19.0,
+          "prompt_eval_s": 7.501,
+          "eval_s": 10.83,
+          "load_s": 0.256,
+          "ttft_s": 7.501,
+          "out_tok_per_s": 59.4,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "partial",
+            "claim": "true",
+            "responsive": "partly",
+            "reason": "The learner correctly identifies the sun as the relevant factor but does not specify the exact value (6A) requested by the tutor.",
+            "analysis": "The learner's message consists of a hedge ('Ik weet het niet zeker') and a vague guess ('iets met de zon'). The only atomic factual claim is that the stop technique involves the sun. The source evidence states that the system waits if the sun drops below 6A and stops self-starts in that band, implying the stop/limit condition is tied to solar current (6A). Therefore, the claim that it has somethin",
+            "support": "Van 300 W tot onder 1380 W (6 A bij 230 V) krijgt alleen een sessie die het EMS zelf op zon heeft gezet de wacht hierboven",
+            "support_verified": false,
+            "downgraded": true,
+            "missing": "The specific value of 6A (or 1380 W) is missing.",
+            "claims": [
+              {
+                "text": "The stop technique involves the sun.",
+                "label": "supported",
+                "support": "Van 300 W tot onder 1380 W (6 A bij 230 V) krijgt alleen een sessie die het EMS zelf op zon heeft gezet de wacht hierboven... Een zelfstart in die band stopt me"
+              }
+            ],
+            "nli": {
+              "applied": true,
+              "claim": "true",
+              "reason": "atomic_fill_true",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 1.0,
+                    "neutral": 0.0,
+                    "contradiction": 0.2
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+                  "best_premise": "Reden `sun`.",
+                  "contra_score": 0.2,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -0.30659192204475405,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "true",
+                  "reason": "nli_fills_true",
+                  "downgraded": false,
+                  "atomic_text": "The stop technique involves the sun.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "best_premise": "Reden `sun`.",
+              "label": "entailment",
+              "scores": {
+                "entailment": 1.0,
+                "neutral": 0.0,
+                "contradiction": 0.2
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "judge_downgraded": true,
+          "turn_intent": "answer",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "drempelwaarde Ik weet het niet zeker, maar ik heb het idee dat het iets met de zon te maken heeft? Explain the role and trigger condition of the 6A-rem in the EMS. In je eigen woorden — wat doet de 'e",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 86.412
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "intent": "challenge",
+      "learner": "Ik snap dat het aan de zon hangt, maar waarom zou de 6A dan niet meespelen? Ik dacht dat die extra vermogen bijlevert bovenop de zon, dus waarom is die drempel dan puur watt?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je redenering klopt voor de start: daar mag de zon 6 A plus 200 W dekken. Voor een lopende auto zegt de bron echter: op of onder de vloer, en de zon dekt geen 6 A → meteen stoppen. Als de zon wél 6 A dekt, mag de auto blijven lopen. Wat verandert er dus aan de voorwaarde voor stoppen als de zon van 5 A naar 7 A gaat?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 696,
+          "prompt_eval_count": 7796,
+          "total_s": 20.12,
+          "prompt_eval_s": 7.32,
+          "eval_s": 12.268,
+          "load_s": 0.258,
+          "ttft_s": 7.32,
+          "out_tok_per_s": 56.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "turn_intent": "asks_clarification",
+          "turn_correctness": "unknown",
+          "evidence_status": "weak",
+          "evidence_query": "drempelwaarde Ik snap dat het aan de zon hangt, maar waarom zou de 6A dan niet meespelen? Ik dacht dat die extra vermogen bijlevert bovenop de zon, dus waarom is die drempel dan puur watt? 6a ren ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 55.405
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "n_turns": 8,
+    "n_ok": 8,
+    "kinds": {
+      "message": 8
+    },
+    "intents": {
+      "answer": 3,
+      "wrong_confident": 1,
+      "partial": 2,
+      "hint_request": 1,
+      "challenge": 1
+    },
+    "subject_choice_rate": 0.0,
+    "sources_footer_rate": 1.0,
+    "mean_response_len": 373.5,
+    "false_reject_candidates": 0
+  },
+  "rubric": {
+    "overall": 1.0,
+    "n_turns": 8,
+    "n_meta_deflections": 0,
+    "unique_learner_lines": 8,
+    "dimensions": {
+      "responds_to_tutor": 1.0,
+      "no_empty_loop": 1.0,
+      "low_meta_deflection": 1.0,
+      "tutor_sources": 1.0,
+      "low_meta_as_proxy_quality": 1.0
+    }
+  }
+}

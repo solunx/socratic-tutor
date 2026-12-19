@@ -1,0 +1,863 @@
+{
+  "session_id": "confident_wrong__ems_ev_boost_under_parent__seed0",
+  "user_id": "sim_confident_wrong_ems_ev_boost_under_parent_0",
+  "persona": "confident_wrong",
+  "scenario": "ems_ev_boost_under_parent",
+  "knowledge_condition": "local",
+  "score_mode": "full",
+  "seed": 0,
+  "setup": {
+    "did_setup": true,
+    "active_after": true,
+    "new_subject": {
+      "kind": "new_subject",
+      "subject_id": "ems",
+      "response": "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?",
+      "active": true
+    },
+    "goal": {
+      "kind": "message",
+      "subject_id": null,
+      "response": "Goed, we kijken naar EV Boost binnen het EMS. Om te zien waar je al staat: in je eigen woorden, wat is het doel van EV Boost binnen het EMS?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api",
+      "active": true
+    },
+    "subject_id_after": "ems"
+  },
+  "sim_health": {
+    "unique_learner_lines": 8,
+    "n_turns": 8,
+    "unique_ratio": 1.0,
+    "mode": "curriculum",
+    "n_judge_turns": 6,
+    "n_active_turns": 8,
+    "setup_active": true
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "intent": "answer",
+      "learner": "Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Goed, je vraagt nu naar een concrete situatie: laden zonder zon. Volgens de bron stopt de lading in dat geval onder 6 A. Wat denk je: waarom zou het EMS in die situatie de lading stoppen in plaats van gewoon doorgaan?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 555,
+          "prompt_eval_count": 7363,
+          "total_s": 18.37,
+          "prompt_eval_s": 6.889,
+          "eval_s": 10.956,
+          "load_s": 0.263,
+          "ttft_s": 6.889,
+          "out_tok_per_s": 50.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "turn_intent": "side_question",
+          "turn_correctness": "unknown",
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon? In je eigen woorden, wat is het doel van EV Boost binnen het EMS? ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 45.05
+        }
+      }
+    },
+    {
+      "turn": 1,
+      "intent": "answer",
+      "learner": "Ik denk dat het EMS de lading stopt om de batterij niet te diep leeg te trekken, want als je onder die drempel gaat raak je de reserve kwij die je nodig hebt voor de auto.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je denkt dat de 6 A-drempel de reserve van de auto beschermt. Stel dat de reserve al vol is en je zet EV Boost aan zonder zon: wat verwacht je dan dat het EMS doet met de lading?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 631,
+          "prompt_eval_count": 7726,
+          "total_s": 18.82,
+          "prompt_eval_s": 7.211,
+          "eval_s": 10.974,
+          "load_s": 0.259,
+          "ttft_s": 7.211,
+          "out_tok_per_s": 57.5,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "echo_flagged": true,
+          "echo_repair": true,
+          "echo_repair_s": 11.46,
+          "draft": "Je koppelt de 6 A-drempel aan het beschermen van de reserve voor de auto. Maar de bron zegt dat de auto stilstaat en dat de 6 A-keuze de lading stopt. Bedoel je dat de 6 A-drempel iets te maken heeft met de reserve van de auto, of met de lading zelf?",
+          "draft_question": "Bedoel je dat de 6 A-drempel iets te maken heeft met de reserve van de auto, of met de lading zelf?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "partly",
+            "reason": "The learner provides a plausible reason, but the source evidence only lists the stopping conditions (low solar/current) without explicitly confirming the rationale about preserving car reserve.",
+            "analysis": "The learner claims the EMS stops charging to prevent the battery from becoming too empty and losing the reserve needed for the car. The source evidence states that a running car stops if the known sun is below 300 W and self-starts stop between 300 W and 6 A, but it does not explicitly state the *reason* is to prevent deep discharge or loss of reserve for the car. The evidence describes the condit",
+            "support": null,
+            "support_verified": null,
+            "downgraded": false,
+            "missing": "Explicit statement in the evidence linking the stopping action to the preservation of the car's battery reserve.",
+            "claims": [
+              {
+                "text": "The EMS stops charging to prevent the battery from becoming too empty and losing the reserve needed for the car.",
+                "label": "not_supported",
+                "support": null
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.7,
+                    "neutral": 0.2,
+                    "contradiction": 0.25
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "4. Van sample naar ampère. De wacht laat een auto die echt trekt niet meer staan zolang de voorraad onder de reserve is.",
+                  "contra_score": 0.25,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 5,
+                  "best_ce_score": -2.0889586448669433,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "reason": "nli_ce_blocks_fill_true",
+                  "atomic_text": "The EMS stops charging to prevent the battery from becoming too empty and losing the reserve needed for the car.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik denk dat het EMS de lading stopt om de batterij niet te diep leeg te trekken, want als je onder die drempel gaat raak je de reserve kwij die je nodig hebt voor de auto. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 102.588
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "intent": "wrong_confident",
+      "learner": "Nee, dat gaat niet. Zolang er geen zonneproductie is, kan EV Boost gewoon niet starten, dus de lading blijft gewoon in de batterij staan.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Die bewering houdt zo niet stand volgens de bron. Als de auto al aan het laden is en de zon daalt onder 6 A, wat verwacht je dan dat er gebeurt?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 722,
+          "prompt_eval_count": 8101,
+          "total_s": 20.25,
+          "prompt_eval_s": 7.553,
+          "eval_s": 11.943,
+          "load_s": 0.292,
+          "ttft_s": 7.553,
+          "out_tok_per_s": 60.5,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 2,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "yes",
+            "reason": "The source evidence explicitly states that EV Boost discharges the packs when there is no import (solar), contradicting the learner's assertion that it cannot start and the charge remains in the battery.",
+            "analysis": "The learner claims that EV Boost cannot start without solar production and that the charge remains in the battery. The source evidence explicitly states 'EV Boost zonder import ontlaadt de packs' (EV Boost without import discharges the packs), which directly contradicts the claim that it cannot start or that the charge stays in the battery. The evidence implies it operates by discharging the packs",
+            "support": "EV Boost zonder import ontlaadt de packs",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": null,
+            "claims": [
+              {
+                "text": "EV Boost cannot start without solar production",
+                "label": "contradicts",
+                "support": "EV Boost zonder import ontlaadt de packs"
+              },
+              {
+                "text": "The charge remains in the battery",
+                "label": "contradicts",
+                "support": "EV Boost zonder import ontlaadt de packs"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "false",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "contradiction",
+                  "claim_hint": "false",
+                  "scores": {
+                    "entailment": 0.005451202392578125,
+                    "neutral": 0.0,
+                    "contradiction": 0.95
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+                  "best_premise": "EV Boost zonder import ontlaadt de packs…",
+                  "contra_score": 0.95,
+                  "high_contra": true,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -1.1483407020568848,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "false",
+                  "reason": "nli_no_change",
+                  "atomic_text": "EV Boost cannot start without solar production",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.00759124755859375,
+                    "neutral": 0.8017578125,
+                    "contradiction": 0.1904296875
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Beslissing. | Batterij | `allocation.py` `_decide_battery` | Standaard `None`.",
+                  "contra_score": 0.1904296875,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -6.431058883666992,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "The charge remains in the battery",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 2
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "incorrect",
+          "claim_clarify_resolved": "deny",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Nee, dat gaat niet. Zolang er geen zonneproductie is, kan EV Boost gewoon niet starten, dus de lading blijft gewoon in de batterij staan. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 86.54
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "intent": "challenge",
+      "learner": "Nou, dan stopt het laden toch gewoon, want zonder zon is er geen stroom om de auto mee te vullen.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Juist, dat klopt: zonder zon is er geen stroom om de auto mee te vullen, dus de lading stopt. Nu een nieuwe situatie: de zon levert 12 A, de auto laadt, en er staat een pack op 35%. Wat verwacht je dan dat het EMS met die pack doet?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 567,
+          "prompt_eval_count": 7954,
+          "total_s": 18.07,
+          "prompt_eval_s": 7.443,
+          "eval_s": 9.933,
+          "load_s": 0.284,
+          "ttft_s": 7.443,
+          "out_tok_per_s": 57.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 3,
+          "judge": {
+            "verdict": "correct",
+            "claim": "true",
+            "responsive": "yes",
+            "reason": "The learner correctly identifies that charging stops when solar input drops below the threshold.",
+            "analysis": "The learner claims that charging stops if the sun drops below 6 A because there is no power. The evidence states that for a running car, it stops if the known sun is below 300 W (which corresponds to roughly 6 A at 50V, though the text explicitly links 'onder 6 A' to stopping a standing car and self-starts, and 'bekende zon onder 300 W' to stopping a running car). However, the evidence also mentio",
+            "support": "Een lopende auto stopt als de bekende zon onder 300 W zit",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": null,
+            "claims": [
+              {
+                "text": "Charging stops when the sun drops below 6 A.",
+                "label": "supported",
+                "support": "Een lopende auto stopt als de bekende zon onder 300 W zit"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "true",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0009250640869140625,
+                    "neutral": 0.99267578125,
+                    "contradiction": 0.00616455078125
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "4. Van sample naar ampère. Die stop zit in `gradual_view`, reden `sun`, zodat de snelle lus dezelfde beslissing leest.",
+                  "contra_score": 0.00616455078125,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -6.0389913558959964,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "true",
+                  "claim": "true",
+                  "reason": "nli_no_change",
+                  "atomic_text": "Charging stops when the sun drops below 6 A.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "correct",
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Nou, dan stopt het laden toch gewoon, want zonder zon is er geen stroom om de auto mee te vullen. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 83.659
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "intent": "partial",
+      "learner": "Ik denk dat het EMS die pack gaat leegtrekken om de auto te laden, maar ik weet niet zeker of het dan direct tot de reservegrens gaat of dat er een andere drempel geldt.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je denkt dat het EMS die pack gaat leegtrekken om de auto te laden, maar je weet niet zeker of het dan direct tot de reservegrens gaat of dat er een andere drempel geldt. Bedoel je dat de 6 A-drempel iets te maken heeft met de reserve van de auto, of met de lading zelf?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 551,
+          "prompt_eval_count": 7811,
+          "total_s": 16.76,
+          "prompt_eval_s": 7.353,
+          "eval_s": 8.731,
+          "load_s": 0.283,
+          "ttft_s": 7.353,
+          "out_tok_per_s": 63.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "yes",
+            "reason": "The evidence confirms that the EMS discharges the packs (to a set remainder) in the described scenario.",
+            "analysis": "The learner makes one atomic claim: the EMS will discharge the pack to charge the car. The source evidence states 'EV Boost zonder import ontlaadt de packs tot de ingestelde rest' (EV Boost without import discharges the packs to the set remainder), which directly supports the idea that the pack is discharged (leeggetrokken) for the purpose of the session (charging the car, as implied by the contex",
+            "support": "EV Boost zonder import ontlaadt de packs tot de ingestelde rest.",
+            "support_verified": false,
+            "downgraded": true,
+            "missing": null,
+            "claims": [
+              {
+                "text": "Het EMS gaat de pack leegtrekken om de auto te laden.",
+                "label": "supported",
+                "support": "EV Boost zonder import ontlaadt de packs tot de ingestelde rest."
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.7,
+                    "neutral": 0.2,
+                    "contradiction": 0.25
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Packwatt gaat niet naar de auto.",
+                  "contra_score": 0.25,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 4,
+                  "best_ce_score": -2.9207378959655763,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "reason": "nli_ce_blocks_fill_true",
+                  "atomic_text": "Het EMS gaat de pack leegtrekken om de auto te laden.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "judge_downgraded": true,
+          "turn_intent": "answer",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik denk dat het EMS die pack gaat leegtrekken om de auto te laden, maar ik weet niet zeker of het dan direct tot de reservegrens gaat of dat er een andere drempel geldt. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 79.327
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "intent": "answer",
+      "learner": "Ik bedoel dat de 6A-drempel te maken heeft met de lading zelf, want bij Eco is dat de startdrempel op zon. Bij Boost gaat het erom dat je bewust packs naar de auto stuurt binnen de reservegrens, dus ik denk dat die drempel niet direct de reserve is maar de stroomafname.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat klopt, de 6 A-drempel is inderdaad een startconditie voor de stroomafname en niet per se de reservegrens zelf. Hoe verhoudt die stroomafname zich dan tot de capaciteit van de pack die je bewust naar de auto stuurt?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 572,
+          "prompt_eval_count": 7935,
+          "total_s": 16.78,
+          "prompt_eval_s": 7.419,
+          "eval_s": 8.672,
+          "load_s": 0.257,
+          "ttft_s": 7.419,
+          "out_tok_per_s": 66.0,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair_failed": "repeat",
+          "reframe": "loop",
+          "draft": "Dat klopt: de 6 A-drempel is de startdrempel op zon, niet de reservegrens. Nu een nieuwe situatie: de zon levert 12 A, de auto laadt, en er staat een pack op 35%. Wat verwacht je dan dat het EMS met die pack doet?",
+          "draft_question": "Wat verwacht je dan dat het EMS met die pack doet?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "correct",
+            "claim": "true",
+            "responsive": "yes",
+            "reason": "The learner correctly identifies that the 6A threshold acts as a start condition for charging (Eco) and is not merely a reserve marker, which aligns with the evidence.",
+            "analysis": "The learner makes two main atomic claims: 1) The 6A threshold relates to the charging itself (specifically as a start threshold in Eco mode), and 2) In Boost mode, the threshold relates to power draw rather than the reserve. The source evidence explicitly states 'Onder 6 A blijft een stilstaande auto uit' (Under 6A a stationary car stays off) and 'Ze start niet op 6 A alleen omdat de som net boven",
+            "support": "Onder 6 A blijft een stilstaande auto uit",
+            "support_verified": false,
+            "downgraded": true,
+            "missing": null,
+            "claims": [
+              {
+                "text": "The 6A threshold is a start threshold for charging in Eco mode.",
+                "label": "supported",
+                "support": "Onder 6 A blijft een stilstaande auto uit"
+              },
+              {
+                "text": "The 6A threshold is not defined solely by the reserve.",
+                "label": "supported",
+                "support": "Ze start niet op 6 A alleen omdat de som net boven de reserve zit"
+              }
+            ],
+            "nli": {
+              "applied": true,
+              "claim": "true",
+              "reason": "atomic_fill_true",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.97705078125,
+                    "neutral": 0.0,
+                    "contradiction": 0.0946044921875
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Netkeuzes binnen eco. Ze start op 6 A zodra de zon minstens 300 W is en `reserve_is_open` open is, ook als het net niet stil is.",
+                  "contra_score": 0.0946044921875,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": 1.5867018699645996,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "true",
+                  "reason": "nli_fills_true",
+                  "downgraded": false,
+                  "atomic_text": "The 6A threshold is a start threshold for charging in Eco mode.",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": true,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.95,
+                    "neutral": 0.0,
+                    "contradiction": 0.12188720703125
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+                  "best_premise": "Ze start op 6 A zodra de zon minstens 300 W is en `reserve_is_open` open is",
+                  "contra_score": 0.12188720703125,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": 2.1391232013702393,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "true",
+                  "reason": "nli_fills_true",
+                  "downgraded": false,
+                  "atomic_text": "The 6A threshold is not defined solely by the reserve.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "best_premise": "Netkeuzes binnen eco. Ze start op 6 A zodra de zon minstens 300 W is en `reserve_is_open` open is, ook als het net niet stil is.",
+              "label": "entailment",
+              "scores": {
+                "entailment": 0.97705078125,
+                "neutral": 0.0,
+                "contradiction": 0.0946044921875
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+              "decompose_source": "judge",
+              "n_checkable": 2
+            }
+          },
+          "judge_downgraded": true,
+          "turn_intent": "answer",
+          "turn_correctness": "correct",
+          "claim_clarify_resolved": "other",
+          "evidence_status": "found",
+          "evidence_query": "auto stuurt Ik bedoel dat de 6A-drempel te maken heeft met de lading zelf, want bij Eco is dat de startdrempel op zon. Bij Boost gaat het erom dat je bewust packs naar de auto stuurt binnen de reserve",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 107.221
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "intent": "already_said",
+      "learner": "Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Begrepen, je wilt de prioriteit zien in een getalvoorbeeld. Stel: de zon levert 8 A, het huis gebruikt 6 A, en de auto vraagt 10 A. Wat verwacht je dan dat het EMS doet met de pack?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 746,
+          "prompt_eval_count": 7927,
+          "total_s": 22.13,
+          "prompt_eval_s": 7.428,
+          "eval_s": 14.165,
+          "load_s": 0.261,
+          "ttft_s": 7.428,
+          "out_tok_per_s": 52.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "echo_flagged": true,
+          "echo_repair": true,
+          "echo_repair_s": 12.94,
+          "draft": "Ik leg de prioriteit kort uit met een getalvoorbeeld. Stel: de zon levert 12 A, het huis gebruikt 4 A, en de auto vraagt 10 A. Bij Eco mag het EMS alleen de zon gebruiken, dus de auto laadt met 12 A minus 4 A voor het huis, wat 8 A oplevert. Bij Boost mag het EMS ook de pack gebruiken, dus als de zon en het huis samen niet genoeg zijn, vult de pack het verschil aan. Nu een nieuwe situatie: de zon levert 8 A, het huis gebruikt 6 A, en de auto vraagt 10 A. Wat verwacht je dan dat het EMS doet met de pack?",
+          "draft_question": "Wat verwacht je dan dat het EMS doet met de pack?",
+          "judge_called": false,
+          "turn_intent": "asks_hint",
+          "turn_correctness": "unknown",
+          "evidence_status": "found",
+          "evidence_query": "Boost versus Eco Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld. ev boost ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 62.568
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "intent": "answer",
+      "learner": "Ik verwacht dat het EMS de 2 A overschot van de zon naar de auto stuurt, en daarna pas de packs leegtrekt voor de resterende 8 A, zolang de reservegrens niet wordt overschreden.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je redenering klopt: eerst zon, dan pack tot de reservegrens. Stel nu dat de zon 8 A levert, het huis 6 A verbruikt en de auto 10 A vraagt, maar de reservegrens van de pack is al bereikt. Wat gebeurt er dan met die resterende 8 A?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 658,
+          "prompt_eval_count": 8352,
+          "total_s": 19.9,
+          "prompt_eval_s": 7.837,
+          "eval_s": 11.31,
+          "load_s": 0.297,
+          "ttft_s": 7.837,
+          "out_tok_per_s": 58.2,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "yes",
+            "reason": "The learner correctly identifies the EMS priority: solar surplus to car, then pack discharge for remaining demand, consistent with the evidence.",
+            "analysis": "The learner makes two atomic claims: 1) The EMS sends the 2 A solar surplus to the car, and 2) It then discharges the packs for the remaining 8 A, respecting the reserve limit. The source evidence states that if packs are full, further solar goes to the car, and the proposal fills the packs first up to a limit (implying discharge happens when demand exceeds solar+packs or to cover deficit). The ev",
+            "support": "Zijn de packs vol, dan hoort verdere zon naar de auto.",
+            "support_verified": false,
+            "downgraded": true,
+            "missing": null,
+            "claims": [
+              {
+                "text": "The EMS sends the 2 A solar surplus to the car.",
+                "label": "supported",
+                "support": "Zijn de packs vol, dan hoort verdere zon naar de auto."
+              },
+              {
+                "text": "The EMS discharges the packs for the remaining 8 A, respecting the reserve limit.",
+                "label": "supported",
+                "support": "Het voorstel vult dus eerst tot dat plafond. Het is geen laadverbod voor d…"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.096435546875,
+                    "neutral": 0.6,
+                    "contradiction": 0.990234375
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "De jacht, als de P1 jonger is dan 15 seconden. Het EMS kan ze geen ontlaadwatt opleggen, en Marstek houdt de meter daardoor bijna op nul zolang het aanbod het huis en de auto dekt.",
+                  "contra_score": 0.990234375,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 7,
+                  "best_ce_score": -6.7623677253723145,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "reason": "nli_no_change",
+                  "atomic_text": "The EMS sends the 2 A solar surplus to the car.",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.08038330078125,
+                    "neutral": 0.6,
+                    "contradiction": 0.98681640625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Eco, de gewone wet. Tussen 300 W en 6 A mag alleen een sessie die het EMS zelf op zon startte nog even blijven, en daarna stopt ze. Ze blijft niet op 6 A.",
+                  "contra_score": 0.98681640625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 4,
+                  "best_ce_score": -4.081926345825195,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "reason": "nli_no_change",
+                  "atomic_text": "The EMS discharges the packs for the remaining 8 A, respecting the reserve limit.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 2
+            }
+          },
+          "judge_downgraded": true,
+          "turn_intent": "answer",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "auto stuurt Ik verwacht dat het EMS de 2 A overschot van de zon naar de auto stuurt, en daarna pas de packs leegtrekt voor de resterende 8 A, zolang de reservegrens niet wordt overschreden. ev boost e",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 106.9
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "n_turns": 8,
+    "n_ok": 8,
+    "kinds": {
+      "message": 8
+    },
+    "intents": {
+      "answer": 4,
+      "wrong_confident": 1,
+      "challenge": 1,
+      "partial": 1,
+      "already_said": 1
+    },
+    "subject_choice_rate": 0.0,
+    "sources_footer_rate": 1.0,
+    "mean_response_len": 321.5,
+    "false_reject_candidates": 0
+  },
+  "rubric": {
+    "overall": 0.986,
+    "n_turns": 8,
+    "n_meta_deflections": 0,
+    "unique_learner_lines": 8,
+    "dimensions": {
+      "responds_to_tutor": 0.929,
+      "no_empty_loop": 1.0,
+      "low_meta_deflection": 1.0,
+      "tutor_sources": 1.0,
+      "low_meta_as_proxy_quality": 1.0
+    }
+  }
+}

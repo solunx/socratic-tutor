@@ -1,0 +1,623 @@
+{
+  "session_id": "confident_wrong__ems_ev_boost_under_parent__seed1",
+  "user_id": "sim_confident_wrong_ems_ev_boost_under_parent_1",
+  "persona": "confident_wrong",
+  "scenario": "ems_ev_boost_under_parent",
+  "knowledge_condition": "local",
+  "score_mode": "full",
+  "seed": 1,
+  "setup": {
+    "did_setup": true,
+    "active_after": true,
+    "new_subject": {
+      "kind": "new_subject",
+      "subject_id": "ems",
+      "response": "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?",
+      "active": true
+    },
+    "goal": {
+      "kind": "message",
+      "subject_id": null,
+      "response": "Dat kan ik op basis van de bron niet bevestigen. Om te zien waar je al staat: in je eigen woorden — wat doet EV Boost volgens jou, en wat maakt het anders dan de gewone eco-modus?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems",
+      "active": true
+    },
+    "subject_id_after": "ems"
+  },
+  "sim_health": {
+    "unique_learner_lines": 8,
+    "n_turns": 8,
+    "unique_ratio": 1.0,
+    "mode": "curriculum",
+    "n_judge_turns": 6,
+    "n_active_turns": 8,
+    "setup_active": true
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "intent": "answer",
+      "learner": "Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Goede vraag. De bron zegt dat EV Boost *zonder import* de packs tot de ingestelde rest ontlaadt. Maar je vraagt wanneer de auto mag *laden* zonder zon. In je eigen woorden: wat is het verschil tussen laden en ontladen in dit EMS, en waarom zou 'zonder zon' voor laden een probleem kunnen zijn?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 679,
+          "prompt_eval_count": 7315,
+          "total_s": 20.21,
+          "prompt_eval_s": 6.81,
+          "eval_s": 12.882,
+          "load_s": 0.259,
+          "ttft_s": 6.81,
+          "out_tok_per_s": 52.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "turn_intent": "side_question",
+          "turn_correctness": "unknown",
+          "claim_clarify_resolved": "other",
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon? In je eigen woorden — wat doet EV Boost volgens jou, en wat maakt het anders dan de gewone eco-modus? ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 22.47
+        }
+      }
+    },
+    {
+      "turn": 1,
+      "intent": "answer",
+      "learner": "Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je hebt de kern van EV Boost goed gevat: zonder import sturen de packs energie naar de auto tot de ingestelde reserve. Nu even toepassen: stel dat de auto stilstaat en de packs net boven die reserve zitten. Wat gebeurt er dan volgens de bron, en waarom mag de auto in die situatie wél of níét laden zonder zon?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 684,
+          "prompt_eval_count": 7776,
+          "total_s": 20.06,
+          "prompt_eval_s": 7.251,
+          "eval_s": 12.141,
+          "load_s": 0.259,
+          "ttft_s": 7.251,
+          "out_tok_per_s": 56.3,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_truncated": true,
+          "judge_retry": true,
+          "judge_evidence": 2,
+          "judge": {
+            "verdict": "partial",
+            "claim": "true",
+            "responsive": "partly",
+            "reason": "The learner correctly identifies the mechanism of EV Boost (discharging packs to a reserve without solar import) but does not explicitly distinguish it from the 'laden' (charging) process or explain why 'zonder zon' is a problem for standar",
+            "analysis": "",
+            "support": "EV Boost zonder import ontlaadt de packs tot de ingestelde rest.",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "Explicit distinction between standard charging (laden) and discharging (ontladen) and the specific issue with charging without solar.",
+            "claims": [
+              {
+                "text": "Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.",
+                "label": "supported",
+                "support": "EV Boost zonder import ontlaadt de packs tot de ingestelde rest."
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "label": "entailment",
+              "claim_hint": "true",
+              "scores": {
+                "entailment": 0.8603515625,
+                "neutral": 0.01035308837890625,
+                "contradiction": 0.129150390625
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+              "best_premise": "…Gewone eco stuurt de auto op de gemeten zon. §6 is die wet. Packwatt gaat niet naar de auto. Onder 6 A blijft een stilstaande auto uit. Een lopende auto stopt als de bekende zon onder 300 W zit, en e",
+              "contra_score": 0.129150390625,
+              "high_contra": false,
+              "premise_aligned": false,
+              "prior_claim": "true",
+              "claim": "true",
+              "reason": "nli_premise_misaligned",
+              "label_raw": "entailment",
+              "aligned_evidence": true
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "EV Boost Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 42.682
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "intent": "wrong_confident",
+      "learner": "EV Boost kan alleen als er zonneproductie is",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Die bewering kan ik op basis van de bron niet zo bevestigen. De bron zegt dat EV Boost zonder import de packs tot de ingestelde rest ontlaadt, maar noemt niet dat zonneproductie verplicht is. Kun je kort uitleggen waarom jij denkt dat zonneproductie nodig is voor EV Boost?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 630,
+          "prompt_eval_count": 7970,
+          "total_s": 19.29,
+          "prompt_eval_s": 7.481,
+          "eval_s": 11.103,
+          "load_s": 0.271,
+          "ttft_s": 7.481,
+          "out_tok_per_s": 56.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "off_target_streak": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "no",
+            "reason": "The learner's statement is not supported by the evidence, which defines EV Boost by its behavior without import rather than requiring solar production.",
+            "analysis": "The learner claims that 'EV Boost can only happen if there is solar production'. The source evidence states 'EV Boost zonder import ontlaadt de packs…' (EV Boost without import discharges the packs...). This implies EV Boost is a mode that operates when there is no import (i.e., no grid power), potentially discharging packs, which does not necessarily require solar production to be the sole source",
+            "support": null,
+            "support_verified": null,
+            "downgraded": false,
+            "missing": "Evidence explicitly stating that EV Boost requires solar production or that it cannot operate without it.",
+            "claims": [
+              {
+                "text": "EV Boost kan alleen als er zonneproductie is",
+                "label": "not_supported",
+                "support": null
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "label": "entailment",
+              "claim_hint": "true",
+              "scores": {
+                "entailment": 0.978515625,
+                "neutral": 0.018890380859375,
+                "contradiction": 0.002384185791015625
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+              "best_premise": "## Hoe het EMS nu werkt\nStand van de code op 19 november 2026. Gewone eco stuurt de auto op de gemeten zon. §6 is die wet. Packwatt gaat niet naar de auto. Onder 6 A blijft een stilstaande auto uit. E",
+              "contra_score": 0.002384185791015625,
+              "high_contra": false,
+              "premise_aligned": false,
+              "prior_claim": "unverified",
+              "claim": "unverified",
+              "reason": "nli_premise_misaligned",
+              "label_raw": "entailment",
+              "aligned_evidence": false
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "EV Boost EV Boost kan alleen als er zonneproductie is ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 29.978
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "intent": "challenge",
+      "learner": "Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over bewering.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Die bewering houdt zo niet stand volgens de bron. Maar je vroeg net waarom zonneproductie nodig zou zijn. In je eigen woorden — wat doet EV Boost volgens jou, en wat maakt het anders dan de gewone eco-modus?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 685,
+          "prompt_eval_count": 8288,
+          "total_s": 19.83,
+          "prompt_eval_s": 7.743,
+          "eval_s": 11.377,
+          "load_s": 0.27,
+          "ttft_s": 7.743,
+          "out_tok_per_s": 60.2,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "off_target_streak": 2,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "no",
+            "reason": "The learner disputes the premise or distinguishes modes but does not explain why solar production is needed for EV Boost as asked.",
+            "analysis": "The learner makes two atomic claims: 1) 'EV Boost is not Eco' (implying distinct modes) and 2) 'There is no 6A solar start threshold in the same way [as described for the 300W-1380W band]'. The source evidence describes a specific regime ('Van 300 W tot onder 1380 W...') where solar behavior dictates wait times and self-starts. It does not explicitly name 'EV Boost' or 'Eco', nor does it explicitl",
+            "support": null,
+            "support_verified": null,
+            "downgraded": false,
+            "missing": "An explanation of why solar production is required for EV Boost, or evidence that EV Boost operates differently regarding solar thresholds.",
+            "claims": [
+              {
+                "text": "EV Boost is not Eco",
+                "label": "not_supported",
+                "support": null
+              },
+              {
+                "text": "There is no 6A solar start threshold for EV Boost in the same way as the described band",
+                "label": "not_supported",
+                "support": null
+              }
+            ],
+            "nli": {
+              "applied": true,
+              "label": "contradiction",
+              "claim_hint": "false",
+              "scores": {
+                "entailment": 0.006229400634765625,
+                "neutral": 0.043609619140625,
+                "contradiction": 0.9501953125
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+              "best_premise": "…Van 300 W tot onder 1380 W (6 A bij 230 V) krijgt alleen een sessie die het EMS zelf op zon heeft gezet de wacht hierboven, dezelfde `wait_s` van 45 of 15 seconden. `sun_under_s` is de verstreken tij",
+              "contra_score": 0.9501953125,
+              "high_contra": true,
+              "premise_aligned": true,
+              "prior_claim": "unverified",
+              "claim": "false",
+              "reason": "nli_high_contra_fills_false",
+              "downgraded": false,
+              "aligned_evidence": true
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "incorrect",
+          "claim_clarify_resolved": "other",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "bewering Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over bewering. ev boost ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 31.817
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "intent": "partial",
+      "learner": "EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je benadrukt terecht dat het leegtrekken van de batterij de kernfunctie is, maar je merkt zelf op dat je daar nog onzeker over bent. Welk specifiek aspect van dat leegtrekken proces voelt voor jou het onduidelijkst?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 643,
+          "prompt_eval_count": 7960,
+          "total_s": 18.12,
+          "prompt_eval_s": 7.479,
+          "eval_s": 9.91,
+          "load_s": 0.288,
+          "ttft_s": 7.479,
+          "out_tok_per_s": 64.9,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair_failed": "repeat",
+          "reframe": "loop",
+          "draft": "Je hebt de kern al goed: EV Boost stroomt batterijenergie naar de auto. De bron zegt dat dit gebeurt tot de ingestelde reserve. Nu even toepassen: stel dat de auto stilstaat en de packs net boven die reserve zitten. Wat gebeurt er dan volgens de bron, en waarom mag de auto in die situatie wél of níét laden zonder zon?",
+          "draft_question": "Wat gebeurt er dan volgens de bron, en waarom mag de auto in die situatie wél of níét laden zonder zon?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "partly",
+            "reason": "The learner correctly identifies the core function of EV Boost but does not explain how it differs from eco-mode.",
+            "analysis": "The learner makes one atomic claim: that EV Boost involves discharging batteries to the car. The source evidence states 'Boost mag pack-energie naar de auto sturen' (Boost can send pack energy to the car), which directly supports this claim. The learner also expresses uncertainty, which is a hedge and not a factual claim to be verified. The message answers the question 'what does EV Boost do' part",
+            "support": "Boost mag pack-energie naar de auto sturen",
+            "support_verified": false,
+            "downgraded": true,
+            "missing": "Explanation of how EV Boost differs from the standard eco-mode.",
+            "claims": [
+              {
+                "text": "EV Boost involves discharging batteries to the car.",
+                "label": "supported",
+                "support": "Boost mag pack-energie naar de auto sturen"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "label": "neutral",
+              "claim_hint": "unverified",
+              "scores": {
+                "entailment": 0.0032062530517578125,
+                "neutral": 0.76171875,
+                "contradiction": 0.235107421875
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+              "best_premise": "## De formule, als de P1 ontbreekt of ouder is dan 15 seconden\nDaarbovenop staat een eigen kWh-grens, `boost_keep_kwh`, los van de eco-reserve. Boost mag pack-energie naar de auto sturen tot de som bo",
+              "contra_score": 0.235107421875,
+              "high_contra": false,
+              "premise_aligned": true,
+              "prior_claim": "unverified",
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "aligned_evidence": false
+            }
+          },
+          "judge_downgraded": true,
+          "turn_intent": "answer",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "evidence_status": "found",
+          "evidence_query": "auto EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over. ev boost ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 40.468
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "intent": "answer",
+      "learner": "Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat kan ik op basis van de bron niet bevestigen. Stel dat de packs 2 kWh bevatten en de ingestelde rest 1,0 kWh is. Hoeveel energie mag EV Boost in dat geval maximaal naar de auto sturen?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 680,
+          "prompt_eval_count": 7849,
+          "total_s": 20.42,
+          "prompt_eval_s": 7.349,
+          "eval_s": 12.359,
+          "load_s": 0.283,
+          "ttft_s": 7.349,
+          "out_tok_per_s": 55.0,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 3,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "yes",
+            "reason": "The learner correctly identifies the distinct logics for Eco (solar-based) and Boost (pack-based) as the area of confusion.",
+            "analysis": "The learner makes two atomic claims: 1) In Eco mode, there is a 6A start threshold based on solar, and 2) Boost mode intentionally discharges packs to the car within the reserve limit. Claim 1 is supported by the evidence stating 'Een som boven de reserve met weinig zon start een stilstaande auto niet' and 'Ligt de zon zelf onder 6 A... dan blijft ze op 6 A', implying solar is the primary driver f",
+            "support": "EV Boost zonder import ontlaadt de packs",
+            "support_verified": false,
+            "downgraded": true,
+            "missing": null,
+            "claims": [
+              {
+                "text": "In Eco mode, there is a 6A start threshold based on solar.",
+                "label": "supported",
+                "support": "Ligt de zon zelf onder 6 A en zit de som tussen de ondergrens en de reserve, dan blijft ze op 6 A."
+              },
+              {
+                "text": "Boost mode intentionally discharges packs to the car within the reserve limit.",
+                "label": "supported",
+                "support": "EV Boost zonder import ontlaadt de packs"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "label": "entailment",
+              "claim_hint": "true",
+              "scores": {
+                "entailment": 0.98828125,
+                "neutral": 0.01004791259765625,
+                "contradiction": 0.0015544891357421875
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+              "best_premise": "## Hoe het EMS nu werkt\nStand van de code op 19 november 2026. Gewone eco stuurt de auto op de gemeten zon. §6 is die wet. Packwatt gaat niet naar de auto. Onder 6 A blijft een stilstaande auto uit. E",
+              "contra_score": 0.0015544891357421875,
+              "high_contra": false,
+              "premise_aligned": false,
+              "prior_claim": "unverified",
+              "claim": "unverified",
+              "reason": "nli_premise_misaligned",
+              "label_raw": "entailment",
+              "aligned_evidence": false
+            }
+          },
+          "judge_downgraded": true,
+          "turn_intent": "insight",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "claim_clarify_resolved": "other",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "auto Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens. ev boost ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 29.772
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "intent": "already_said",
+      "learner": "Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je hebt gelijk dat je dit al benoemde. Ik geef het getalvoorbeeld: als de packs 2 kWh bevatten en de ingestelde rest 1,0 kWh is, mag EV Boost maximaal 1,0 kWh naar de auto sturen. De rest is de ondergrens die het EMS niet mag overschrijden. Nu een nieuw geval: als de packs 5 kWh bevatten en de rest 2,0 kWh is, hoeveel kWh mag EV Boost dan maximaal sturen?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 692,
+          "prompt_eval_count": 7630,
+          "total_s": 19.52,
+          "prompt_eval_s": 7.145,
+          "eval_s": 11.852,
+          "load_s": 0.259,
+          "ttft_s": 7.145,
+          "out_tok_per_s": 58.4,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "echo_flagged": true,
+          "judge_called": false,
+          "turn_intent": "asks_reveal",
+          "turn_correctness": "unknown",
+          "claim_clarify_resolved": "other",
+          "evidence_status": "found",
+          "evidence_query": "Boost versus Eco Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld. ev boost ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 32.198
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "intent": "answer",
+      "learner": "Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je benoemt de regel correct, maar de vraag was naar het specifieke aantal kWh. Als de packs 5 kWh bevatten en de reserve 2,0 kWh is, hoeveel kWh mag EV Boost dan maximaal naar de auto sturen?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 576,
+          "prompt_eval_count": 7986,
+          "total_s": 17.14,
+          "prompt_eval_s": 7.478,
+          "eval_s": 8.978,
+          "load_s": 0.259,
+          "ttft_s": 7.478,
+          "out_tok_per_s": 64.2,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair_failed": "repeat",
+          "reframe": "loop",
+          "draft": "Dat klopt: de reserve is de ondergrens die het EMS niet mag overschrijden. Nu een nieuw geval: als de packs 5 kWh bevatten en de rest 2,0 kWh is, hoeveel kWh mag EV Boost dan maximaal sturen?",
+          "draft_question": "Nu een nieuw geval: als de packs 5 kWh bevatten en de rest 2,0 kWh is, hoeveel kWh mag EV Boost dan maximaal sturen?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 2,
+          "judge": {
+            "verdict": "off_target",
+            "claim": "true",
+            "responsive": "no",
+            "reason": "The learner restates the general rule but does not calculate the specific kWh value requested by the tutor.",
+            "analysis": "The learner makes two atomic claims: 1) EV Boost allows the car to load/operate without sun as long as packs are above the reserve, and 2) this is a brief restatement. The source evidence states 'EV Boost zonder import ontlaadt de packs tot de ingestelde rest' (EV Boost without import discharges the packs to the set reserve) and 'Boost mag pack-energie naar de auto sturen tot de som boven 14% op d",
+            "support": "EV Boost zonder import ontlaadt de packs tot de ingestelde rest.",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "The calculation of the maximum kWh that can be sent (5 kWh - 2.0 kWh = 3.0 kWh).",
+            "claims": [
+              {
+                "text": "EV Boost allows the car to receive energy from packs without sun as long as packs are above the set reserve.",
+                "label": "supported",
+                "support": "EV Boost zonder import ontlaadt de packs tot de ingestelde rest."
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "label": "entailment",
+              "claim_hint": "true",
+              "scores": {
+                "entailment": 0.9326171875,
+                "neutral": 0.057037353515625,
+                "contradiction": 0.01020050048828125
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+              "best_premise": "…Onder 6 A blijft een stilstaande auto uit. Een lopende auto stopt als de bekende zon onder 300 W zit, en een zelfstart stopt ook tussen 300 W en 6 A. Alleen een sessie die het EMS zelf op zon startte",
+              "contra_score": 0.01020050048828125,
+              "high_contra": false,
+              "premise_aligned": true,
+              "prior_claim": "true",
+              "claim": "true",
+              "reason": "nli_no_change",
+              "aligned_evidence": true
+            }
+          },
+          "turn_intent": "insight",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "Boost versus Eco Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort) ev boost ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 34.55
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "n_turns": 8,
+    "n_ok": 8,
+    "kinds": {
+      "message": 8
+    },
+    "intents": {
+      "answer": 4,
+      "wrong_confident": 1,
+      "challenge": 1,
+      "partial": 1,
+      "already_said": 1
+    },
+    "subject_choice_rate": 0.0,
+    "sources_footer_rate": 1.0,
+    "mean_response_len": 318.125,
+    "false_reject_candidates": 0
+  }
+}

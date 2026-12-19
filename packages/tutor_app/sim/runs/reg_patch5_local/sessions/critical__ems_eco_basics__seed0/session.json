@@ -1,0 +1,319 @@
+{
+  "session_id": "critical__ems_eco_basics__seed0",
+  "user_id": "sim_critical_ems_eco_basics_0",
+  "persona": "critical",
+  "scenario": "ems_eco_basics",
+  "knowledge_condition": "local",
+  "score_mode": "full",
+  "seed": 0,
+  "setup": {
+    "did_setup": true,
+    "new_subject": {
+      "kind": "new_subject",
+      "subject_id": "ems",
+      "response": "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?"
+    },
+    "goal": {
+      "kind": "new_subject",
+      "subject_id": "ems_eco_6a_rem",
+      "response": "Nieuw onderwerp: EMS Eco & 6A-rem. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?"
+    }
+  },
+  "sim_health": {
+    "unique_learner_lines": 8,
+    "n_turns": 8,
+    "unique_ratio": 1.0,
+    "mode": "curriculum"
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "intent": "answer",
+      "learner": "Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "new_subject",
+        "response": "Nieuw onderwerp: EMS Eco & 6A-rem. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?",
+        "subject_id": "ems_eco_6a_rem",
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 585,
+          "prompt_eval_count": 6479,
+          "total_s": 11.18,
+          "prompt_eval_s": 0.73,
+          "eval_s": 10.161,
+          "load_s": 0.26,
+          "ttft_s": 0.73,
+          "out_tok_per_s": 57.6,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "wall_s": 11.198
+        }
+      }
+    },
+    {
+      "turn": 1,
+      "intent": "wrong_confident",
+      "learner": "6A is extra vermogen dat de batterij bijlevert bovenop de zon",
+      "tutor_result": {
+        "ok": true,
+        "kind": "clarify",
+        "response": "Ik wil even zeker weten dat ik je goed begrijp: bedoel je dat 6A de extra stroom is die de batterij levert bovenop wat de zonnepanelen op dat moment produceren?",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 591,
+          "prompt_eval_count": 6109,
+          "total_s": 11.76,
+          "prompt_eval_s": 0.393,
+          "eval_s": 11.061,
+          "load_s": 0.287,
+          "ttft_s": 0.393,
+          "out_tok_per_s": 53.4,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "wall_s": 11.787
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "intent": "partial",
+      "learner": "iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Duidelijk: je zit vast bij de stop-conditie voor een lopende auto. Ik geef je even de feitelijke regel: een lopende auto stopt als de bekende zon onder 300 W zit, en een zelfstart stopt ook tussen 300 W en 6 A. Alleen een sessie die het EMS zelf op zon startte, mag dat gat kort overbruggen.\n\nNu een nieuwe situatie: een lopende auto heeft 400 W zon en de batterij levert 5 A. Stopt die auto dan wel of niet, en waarom?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 690,
+          "prompt_eval_count": 6504,
+          "total_s": 13.31,
+          "prompt_eval_s": 0.763,
+          "eval_s": 12.25,
+          "load_s": 0.268,
+          "ttft_s": 0.763,
+          "out_tok_per_s": 56.3,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "echo_flagged": true,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 23.982
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "intent": "hint_request",
+      "learner": "Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Kleine hint: de stopregel voor een lopende auto kijkt alleen naar de bekende zon, niet naar de 6A of de batterij. Als de zon 400 W is, valt die dan wel of niet onder de drempel van 300 W?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 628,
+          "prompt_eval_count": 6653,
+          "total_s": 12.07,
+          "prompt_eval_s": 0.916,
+          "eval_s": 10.842,
+          "load_s": 0.288,
+          "ttft_s": 0.916,
+          "out_tok_per_s": 57.9,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 12.094
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "intent": "answer",
+      "learner": "Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je koppelt de startregel voor een stilstaande auto aan de lopende stopregel. Wat is het verschil in wat de auto in die twee situaties moet overwinnen?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 693,
+          "prompt_eval_count": 6734,
+          "total_s": 13.05,
+          "prompt_eval_s": 0.996,
+          "eval_s": 11.749,
+          "load_s": 0.285,
+          "ttft_s": 0.996,
+          "out_tok_per_s": 59.0,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "repeat",
+          "draft": "Je hebt de startregel voor een stilstaande auto goed benoemd. Maar je vroeg net specifiek naar een lopende auto. De stopregel voor een lopende auto kijkt alleen naar de bekende zon, niet naar de 6A of de batterij. Als de zon 400 W is, valt die dan wel of niet onder de drempel van 300 W?",
+          "draft_question": "Als de zon 400 W is, valt die dan wel of niet onder de drempel van 300 W?",
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 15.725
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "intent": "partial",
+      "learner": "De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je koppelt de 6A-rem aan de batterij-reserve. Maar de startregel voor een stilstaande auto is: onder 6 A blijft de auto uit, ook als de som net boven de reserve zit. Wat is het verschil tussen een stilstaande auto die moet starten en een lopende auto die stopt?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 670,
+          "prompt_eval_count": 6747,
+          "total_s": 12.67,
+          "prompt_eval_s": 1.02,
+          "eval_s": 11.332,
+          "load_s": 0.287,
+          "ttft_s": 1.02,
+          "out_tok_per_s": 59.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 12.69
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "intent": "answer",
+      "learner": "Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 534,
+          "prompt_eval_count": 6695,
+          "total_s": 10.88,
+          "prompt_eval_s": 0.95,
+          "eval_s": 9.643,
+          "load_s": 0.262,
+          "ttft_s": 0.95,
+          "out_tok_per_s": 55.4,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 10.904
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "intent": "challenge",
+      "learner": "Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over rem.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je hebt gelijk, ik draaide rond de lopende auto terwijl jij over de stilstaande auto praatte. Als een stilstaande auto onder 6 A blijft, start hij niet. Wat is het enige andere voorwaarde die moet kloppen voordat die auto mag starten?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": null,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 660,
+          "prompt_eval_count": 6697,
+          "total_s": 13.22,
+          "prompt_eval_s": 0.95,
+          "eval_s": 11.979,
+          "load_s": 0.264,
+          "ttft_s": 0.95,
+          "out_tok_per_s": 55.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "repeat",
+          "draft": "Je hebt gelijk, ik loop vast op de lopende auto. Laten we de stilstaande auto afmaken. Je zegt dat de 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. Maar de regel is: onder 6 A blijft een stilstaande auto uit, ook als de som net boven de reserve zit. Wat is het verschil tussen een stilstaande auto die moet starten en een lopende auto die stopt?",
+          "draft_question": "Wat is het verschil tussen een stilstaande auto die moet starten en een lopende auto die stopt?",
+          "judge_called": false,
+          "evidence_status": "found",
+          "evidence_query": "Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over rem.",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 16.681
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "n_turns": 8,
+    "n_ok": 8,
+    "kinds": {
+      "new_subject": 1,
+      "clarify": 1,
+      "message": 6
+    },
+    "intents": {
+      "answer": 3,
+      "wrong_confident": 1,
+      "partial": 2,
+      "hint_request": 1,
+      "challenge": 1
+    },
+    "subject_choice_rate": 0.0,
+    "sources_footer_rate": 0.75,
+    "mean_response_len": 254.875,
+    "false_reject_candidates": 0
+  }
+}

@@ -1,0 +1,706 @@
+{
+  "session_id": "beginner__ems_eco_basics__seed1",
+  "user_id": "sim_beginner_ems_eco_basics_1",
+  "persona": "beginner",
+  "scenario": "ems_eco_basics",
+  "knowledge_condition": "local",
+  "score_mode": "full",
+  "seed": 1,
+  "setup": {
+    "did_setup": true,
+    "active_after": true,
+    "new_subject": {
+      "kind": "new_subject",
+      "subject_id": "ems",
+      "response": "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?",
+      "active": true
+    },
+    "goal": {
+      "kind": "message",
+      "subject_id": null,
+      "response": "Goed, we duiken in je EMS. Eerst een korte peiling: in je eigen woorden — wat doet de eco-wet precies, en wanneer schakelt die in?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowle",
+      "active": true
+    },
+    "subject_id_after": "ems"
+  },
+  "sim_health": {
+    "unique_learner_lines": 8,
+    "n_turns": 8,
+    "unique_ratio": 1.0,
+    "mode": "curriculum",
+    "n_judge_turns": 6,
+    "n_active_turns": 8,
+    "setup_active": true
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "intent": "answer",
+      "learner": "Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Goed, we starten bij de 6A-rem. In je eigen woorden: wat is de 6A-rem, en wat doet die precies?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 530,
+          "prompt_eval_count": 7168,
+          "total_s": 15.74,
+          "prompt_eval_s": 6.644,
+          "eval_s": 8.557,
+          "load_s": 0.279,
+          "ttft_s": 6.644,
+          "out_tok_per_s": 61.9,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "turn_intent": "off_topic",
+          "turn_correctness": "unknown",
+          "evidence_status": "found",
+          "evidence_query": "Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 46.699
+        }
+      }
+    },
+    {
+      "turn": 1,
+      "intent": "wrong_confident",
+      "learner": "de 6a rem is gewoon extra vermogen wat de batterij bijlevert bovenop de zon",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Die bewering houdt zo niet stand volgens de bron. Stel: de zon levert 10 A, maar de batterij is bijna leeg. Wat gebeurt er dan met de stroom die de auto mag gebruiken?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 662,
+          "prompt_eval_count": 7501,
+          "total_s": 19.2,
+          "prompt_eval_s": 7.031,
+          "eval_s": 11.534,
+          "load_s": 0.271,
+          "ttft_s": 7.031,
+          "out_tok_per_s": 57.4,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "echo_flagged": true,
+          "echo_repair": true,
+          "echo_repair_s": 12.47,
+          "draft": "Dat klopt niet: de 6A-rem is geen extra vermogen dat de batterij bijlevert, maar een beperking op de stroom die de auto mag trekken. Als de batterij daalt tot vlak boven de ondergrens, mag het doel onder 6 A vallen. Stel: de zon levert 10 A, maar de batterij is bijna leeg. Wat gebeurt er dan met de stroom die de auto mag gebruiken?",
+          "draft_question": "Wat gebeurt er dan met de stroom die de auto mag gebruiken?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "yes",
+            "reason": "The learner defines the 6A brake as battery output, but the evidence describes it as a braking/limiting mechanism that stops or reduces power draw.",
+            "analysis": "The learner claims the 6A brake is extra power supplied by the battery on top of the sun. The source evidence describes the 'remmen' (braking) mechanism as involving a reduction in current (ampere) or stopping a car that is still drawing power, specifically when the reserve is low or below a limit. It states 'Dan stopt een auto die nog trekt' (Then it stops a car that is still pulling/drawing) and",
+            "support": "Dan stopt een auto die nog trekt, ook als de zon ruim boven 6 A zit.",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": null,
+            "claims": [
+              {
+                "text": "The 6A brake is extra power supplied by the battery on top of the sun",
+                "label": "contradicts",
+                "support": "Dan stopt een auto die nog trekt, ook als de zon ruim boven 6 A zit."
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "false",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.00249481201171875,
+                    "neutral": 0.98876953125,
+                    "contradiction": 0.00878143310546875
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Vanaf een halve kWh boven de ondergrens, bij een reserve van 8 kWh is dat 7,5 kWh, begint ze te remmen: eerst die daling, en daarna één ampère extra per 0,1 kWh dichter bij de ondergrens.",
+                  "contra_score": 0.00878143310546875,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -4.715802192687988,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "The 6A brake is extra power supplied by the battery on top of the sun",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "incorrect",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "de 6a rem is gewoon extra vermogen wat de batterij bijlevert bovenop de zon ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 101.882
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "intent": "partial",
+      "learner": "ik denk dat de batterij dan gewoon leegtrekt tot de reserve, maar ik snap niet precies hoe de 6A daar in zit",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Ik zie dat je de 6A-rem als extra vermogen ziet, maar volgens de bron is het juist een limiet: onder 6 A blijft een stilstaande auto uit. Stel: de zon levert 5 A en de batterij is leeg. Mag de auto dan laden, of niet?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 804,
+          "prompt_eval_count": 7471,
+          "total_s": 22.0,
+          "prompt_eval_s": 7.009,
+          "eval_s": 14.315,
+          "load_s": 0.294,
+          "ttft_s": 7.009,
+          "out_tok_per_s": 56.2,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_truncated": true,
+          "judge_retry": true,
+          "judge_failed": true,
+          "judge_evidence": 1,
+          "correction_gate": "uncertain",
+          "turn_intent": "answer",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "ik denk dat de batterij dan gewoon leegtrekt tot de reserve, maar ik snap niet precies hoe de 6A daar in zit ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 107.129
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "intent": "hint_request",
+      "learner": "hmm, ik dacht dat 6A extra was, maar als het een limiet is... dan mag hij dus niet laden bij 5A?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat kan ik op basis van de bron niet bevestigen. Wat is het verschil met een stilstaande auto die op dat moment wil starten?\n—\nBronnen:\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 677,
+          "prompt_eval_count": 7885,
+          "total_s": 20.43,
+          "prompt_eval_s": 7.392,
+          "eval_s": 12.386,
+          "load_s": 0.284,
+          "ttft_s": 7.392,
+          "out_tok_per_s": 54.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "yes",
+            "reason": "The learner correctly interprets the 6A figure as a boundary for a restricted charging mode, implying standard charging is not permitted below it.",
+            "analysis": "The learner asks a clarifying question ('dan mag hij dus niet laden bij 5A?') based on the interpretation that 6A is a limit rather than an extra amount. The source evidence states 'Tussen 300 W en 6 A mag alleen een sessie die het EMS zel…' (Between 300 W and 6 A only a session that the EMS [controls] is allowed), which implies that standard charging (which the learner is asking about) is not all",
+            "support": "Tussen 300 W en 6 A mag alleen een sessie die het EMS zel…",
+            "support_verified": false,
+            "downgraded": true,
+            "missing": null,
+            "claims": [
+              {
+                "text": "Charging is not allowed at 5A because 6A is a limit, not an extra amount.",
+                "label": "supported",
+                "support": "Tussen 300 W en 6 A mag alleen een sessie die het EMS zel…"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "unverified",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0013904571533203125,
+                    "neutral": 0.6,
+                    "contradiction": 0.55322265625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Eco, de gewone wet. remmen: eerst die daling als ze aanhoudt, en daarna één ampère extra per 0,1 kWh dichter bij de ondergrens.",
+                  "contra_score": 0.55322265625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -4.7239089012146,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "unverified",
+                  "reason": "nli_no_change",
+                  "atomic_text": "Charging is not allowed at 5A because 6A is a limit, not an extra amount.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "judge_downgraded": true,
+          "turn_intent": "answer",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "hmm, ik dacht dat 6A extra was, maar als het een limiet is... dan mag hij dus niet laden bij 5A? The 6A-rem is a rule that prevents charging below 6A. It is not extra power. In je eigen woorden — wat ",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 91.364
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "intent": "answer",
+      "learner": "ik denk dat bij een stilstaande auto de 6a-rem gewoon de stroom afsluit, dus hij start niet.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat klopt voor een stilstaande auto: onder 6 A start hij niet. Nu een nieuwe situatie: een auto die al loopt en een sessie heeft die het EMS zelf op zon startte. Wat mag die auto dan doen als de zon daalt naar 300 W en de stroom daalt naar 5 A?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 607,
+          "prompt_eval_count": 7771,
+          "total_s": 18.2,
+          "prompt_eval_s": 7.282,
+          "eval_s": 10.269,
+          "load_s": 0.255,
+          "ttft_s": 7.282,
+          "out_tok_per_s": 59.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "correct",
+            "claim": "true",
+            "responsive": "yes",
+            "reason": "The evidence explicitly states that a standing car stays off below 6A, supporting the learner's description.",
+            "analysis": "The learner claims that for a standing car, the 6A limit simply cuts off current, preventing start. The source evidence states: 'Onder 6 A blijft een stilstaande auto uit' (Below 6 A a standing car stays off). This directly supports the learner's claim that the car does not start. The message answers the tutor's question about the difference for a standing car.",
+            "support": "Onder 6 A blijft een stilstaande auto uit.",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": null,
+            "claims": [
+              {
+                "text": "Bij een stilstaande auto sluit de 6A-rem de stroom af, dus hij start niet.",
+                "label": "supported",
+                "support": "Onder 6 A blijft een stilstaande auto uit."
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "true",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.95,
+                    "neutral": 0.0,
+                    "contradiction": 0.2
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+                  "best_premise": "Onder 6 A blijft een stilstaande auto uit.",
+                  "contra_score": 0.2,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -0.5849596500396729,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "true",
+                  "claim": "true",
+                  "reason": "nli_no_change",
+                  "atomic_text": "Bij een stilstaande auto sluit de 6A-rem de stroom af, dus hij start niet.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "correct",
+          "claim_clarify_resolved": "other",
+          "evidence_status": "found",
+          "evidence_query": "ik denk dat bij een stilstaande auto de 6a-rem gewoon de stroom afsluit, dus hij start niet. 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 71.457
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "intent": "partial",
+      "learner": "ik denk dat hij dan gewoon stopt want 5 A is toch onder die 6 A limiet? maar ik weet het niet zeker of dat ook geldt als de zon nog even meehelpt",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je hebt gelijk dat 5 A onder de 6 A limiet zit. Maar de bron noemt een uitzondering voor een lopende auto met een EMS-gestarte sessie: die mag het gat kort overbruggen. Wat is die maximale overbruggingstijd?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md\n• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 636,
+          "prompt_eval_count": 8005,
+          "total_s": 18.97,
+          "prompt_eval_s": 7.485,
+          "eval_s": 10.797,
+          "load_s": 0.288,
+          "ttft_s": 7.485,
+          "out_tok_per_s": 58.9,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "identical_question",
+          "draft": "Je ziet goed dat 5 A onder de 6 A-rem zit. Maar de bron noemt een uitzondering voor een sessie die het EMS zelf op zon startte. Wat is het verschil met een stilstaande auto die op dat moment wil starten?",
+          "draft_question": "Wat is het verschil met een stilstaande auto die op dat moment wil starten?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "partial",
+            "claim": "true",
+            "responsive": "partly",
+            "reason": "The learner attempts to answer the question but relies on a limit (6 A) not present in the provided evidence.",
+            "analysis": "The learner claims the car stops because 5 A is below the 6 A limit. The source evidence provided does not mention a 6 A limit or a 5 A threshold; it discusses power levels (Watts) and reserve sums. Therefore, the specific claim about the 6 A limit is not supported by the provided evidence. The learner also expresses uncertainty about the condition where the sun still helps. Since the core factual",
+            "support": null,
+            "support_verified": null,
+            "downgraded": false,
+            "missing": "Evidence regarding current limits in Amperes or the specific rule for 5 A / 300 W conditions.",
+            "claims": [
+              {
+                "text": "The car stops because 5 A is below the 6 A limit.",
+                "label": "not_supported",
+                "support": null
+              }
+            ],
+            "nli": {
+              "applied": true,
+              "claim": "true",
+              "reason": "atomic_fill_true",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.95,
+                    "neutral": 0.0,
+                    "contradiction": 0.2
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+                  "best_premise": "Auto aan, zon onder 6 A, som op of onder de ondergrens | Meteen stoppen.",
+                  "contra_score": 0.2,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": 2.1694746017456055,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "true",
+                  "reason": "nli_fills_true",
+                  "downgraded": false,
+                  "atomic_text": "The car stops because 5 A is below the 6 A limit.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "best_premise": "Auto aan, zon onder 6 A, som op of onder de ondergrens | Meteen stoppen.",
+              "label": "entailment",
+              "scores": {
+                "entailment": 0.95,
+                "neutral": 0.0,
+                "contradiction": 0.2
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "ik denk dat hij dan gewoon stopt want 5 A is toch onder die 6 A limiet? maar ik weet het niet zeker of dat ook geldt als de zon nog even meehelpt Wat mag die auto dan doen als de zon daalt naar 300 W ",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 104.718
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "intent": "answer",
+      "learner": "geen idee, ik weet alleen dat een stilstaande auto niet mag starten onder de 6A",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je hebt de regel voor starten goed. De uitzondering voor een lopende auto hangt af van een andere tijd: de importwacht. Wat is die importwacht?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 549,
+          "prompt_eval_count": 7883,
+          "total_s": 16.87,
+          "prompt_eval_s": 7.388,
+          "eval_s": 8.842,
+          "load_s": 0.255,
+          "ttft_s": 7.388,
+          "out_tok_per_s": 62.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "identical_question",
+          "draft": "Dat klopt voor de stilstaande auto. Voor de lopende auto met een EMS-gestarte sessie geldt: die mag het gat kort overbruggen, maar niet langer dan de importwacht. Wat is die maximale overbruggingstijd?",
+          "draft_question": "Wat is die maximale overbruggingstijd?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "judge": {
+            "verdict": "partial",
+            "claim": "true",
+            "responsive": "partly",
+            "reason": "The learner provides a correct related fact but explicitly states they do not know the answer to the specific question asked.",
+            "analysis": "The learner states they do not know the maximum bridging time and claims that a stationary car cannot start under 6A. The first part is a hedge/unknown, so it is skipped. The second claim is directly supported by the source evidence which states 'Onder 6 A blijft een stilstaande auto uit' (Under 6 A, a stationary car remains off). This answers the question partially by providing a related constrai",
+            "support": "Onder 6 A blijft een stilstaande auto uit",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "The maximum bridging time",
+            "claims": [
+              {
+                "text": "A stationary car cannot start under 6A",
+                "label": "supported",
+                "support": "Onder 6 A blijft een stilstaande auto uit"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "true",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 1.0,
+                    "neutral": 0.0,
+                    "contradiction": 0.2
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli|bag:llm",
+                  "best_premise": "Onder 6 A wordt dat 0: een stilstaande auto start niet",
+                  "contra_score": 0.2,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": 4.92284631729126,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "true",
+                  "claim": "true",
+                  "reason": "nli_no_change",
+                  "atomic_text": "A stationary car cannot start under 6A",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "geen idee, ik weet alleen dat een stilstaande auto niet mag starten onder de 6A 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 93.405
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "intent": "challenge",
+      "learner": "importwacht? klinkt alsof je wagt op extra power van de 6a?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je denkt dat de auto stopt omdat 5 A onder de 6 A limiet zit. Maar de bron noemt een uitzondering voor een lopende auto met een EMS-gestarte sessie. Wat is die uitzondering?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 609,
+          "prompt_eval_count": 7612,
+          "total_s": 17.92,
+          "prompt_eval_s": 7.154,
+          "eval_s": 10.209,
+          "load_s": 0.289,
+          "ttft_s": 7.154,
+          "out_tok_per_s": 59.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "echo_flagged": true,
+          "echo_repair": true,
+          "echo_repair_s": 10.8,
+          "draft": "Nee, de importwacht is geen wachttijd op extra power. Het is de maximale tijd dat een lopende auto met een EMS-gestarte sessie mag blijven draaien tussen 300 W en 6 A. Wat is die maximale overbruggingstijd?",
+          "draft_question": "Wat is die maximale overbruggingstijd?",
+          "judge_called": false,
+          "turn_intent": "asks_clarification",
+          "turn_correctness": "unknown",
+          "evidence_status": "found",
+          "evidence_query": "importwacht? klinkt alsof je wagt op extra power van de 6a? Wat mag die auto dan doen als de zon daalt naar 300 W en de stroom daalt naar 5 A? 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 59.819
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "n_turns": 8,
+    "n_ok": 8,
+    "kinds": {
+      "message": 8
+    },
+    "intents": {
+      "answer": 3,
+      "wrong_confident": 1,
+      "partial": 2,
+      "hint_request": 1,
+      "challenge": 1
+    },
+    "subject_choice_rate": 0.0,
+    "sources_footer_rate": 1.0,
+    "mean_response_len": 275.875,
+    "false_reject_candidates": 0
+  },
+  "rubric": {
+    "overall": 1.0,
+    "n_turns": 8,
+    "n_meta_deflections": 0,
+    "unique_learner_lines": 8,
+    "dimensions": {
+      "responds_to_tutor": 1.0,
+      "no_empty_loop": 1.0,
+      "low_meta_deflection": 1.0,
+      "tutor_sources": 1.0,
+      "low_meta_as_proxy_quality": 1.0
+    }
+  }
+}

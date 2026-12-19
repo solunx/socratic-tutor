@@ -1,0 +1,65 @@
+session_id=critical__ems_eco_basics__seed0
+persona=critical  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 8, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we gaan die twee regels samen ontrafelen. Eerst even een korte check om te zien waar je al staat: wat is voor jou, in je eigen woorden, het verschil tussen de eco-wet en de 6A-rem?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?p', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Goed, we starten bij de 6A-rem. Kijk even naar deze situatie: je auto staat stil en de meter meet 5 A. Wat doet het EMS dan volgens die rem?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+  judge=uncertain claim=unverified responsive=no: The learner states a goal and intention to start with the 6A-rem, but does not provide the requested explanation of the difference between the two.
+
+L (wrong_confident): Bij 5 A staat de auto dus stil en start hij niet, want dat is onder de 6 A. Maar ik denk dat de 6 A eigenlijk gewoon extra vermogen is dat de batterij bijlevert bovenop de zon, dus dan zou het toch moeten werken?
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als de auto stilstaat en de meter 5 A meet, mag het EMS de auto niet starten, omdat dat onder de 6 A-rem zit. Nu een nieuwe situatie: je auto staat stil, de meter meet 7 A, en de batterij is leeg. Start het EMS de auto dan wel of niet, en waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: The learner correctly notes the car stays off but incorrectly hypothesizes that 6A is extra battery power, which contradicts the standard interpretation of grid import limits and the provided evidence about staying out when sun is low. || echo_skipped=concede | echo_flagged=True | off_target_streak=1
+
+L (partial): Ik snap dat 5 A te laag is, maar bij 7 A met een lege batterij twijfel ik: is die 6A-rem dan ineens niet meer bepalend, of start het EMS dan toch niet omdat de batterij leeg is?
+T (message subj=ems active=True): Je twijfel is precies de kern: de 6A-rem is een drempel voor de stroom, niet een extra batterij. Als de batterij leeg is, kan het EMS geen stroom leveren, dus de 6A-rem is dan niet eens relevant. Stel: de batterij is vol, de meter meet 7 A, en de auto staat stil. Start het EMS de auto dan wel of niet?
+—
+Bronnen:
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+  judge=uncertain claim=unverified responsive=partly: The learner asks a clarifying question about the interaction between the 6A limit and a dead battery, which is not addressed in the provided source evidence. || echo_flagged=True | off_target_streak=1
+
+L (hint_request): Ik denk van wel, want 7 A is boven die 6 A-drempel, maar ik twijfel of de auto dan echt start of dat de 6A-rem het toch blokkeert.
+T (message subj=ems active=True): Je hebt gelijk dat 7 A boven de 6 A-drempel zit. Maar de bron noemt nog een extra voorwaarde voor het starten van een stilstaande auto. Welke voorwaarde is dat, naast de 6 A-drempel?
+—
+Bronnen:
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly deduces that since the current (7A) exceeds the threshold (6A) and the battery is full, the system will start, aligning with the tutor's premise that the threshold is a limit, not a blocker when conditions are met. || echo_flagged=True
+
+L (answer): Ik weet niet precies welke extra voorwaarde er is, want mijn kennis gaat alleen over de 6A-drempel en de nachtelijke reserve.
+T (message subj=ems active=True): Je twijfelt terecht: de 6A-drempel is niet de enige voorwaarde. De bron noemt een extra eis voor het starten van een stilstaande auto. Welke eis is dat, naast de 6A-drempel?
+—
+Bronnen:
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner states they do not know the answer and does not provide an assertion to verify against the evidence. || echo_flagged=True
+
+L (partial): Ik weet zeker dat de 6A-drempel er is, maar ik heb het idee dat er ook een minimum batterijspanning of -capaciteit nodig is die net boven de reserve moet zitten, zonder dat ik de exacte waarde kan noemen.
+T (message subj=ems active=True): Je vermoeden over een minimum capaciteit klopt niet met de bron: de extra eis is geen batterijspanning, maar een minimale vermogen. De bron stelt dat een stilstaande auto alleen start als het doel 1580 W haalt. Wat betekent dat voor je situatie waarin de batterij vol is en de meter 7 A meet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+• [local] ems_clear.md — /api/v1/knowledge-doc?path=ems_clear.md
+  judge=incorrect claim=false responsive=yes: The learner invents a battery voltage/capacity requirement that contradicts the evidence stating the car follows available inventory above the reserve. || gate_repair=repeat
+
+L (answer): Als de meter 7 A meet, is dat 7 × 230 V, dus ruim boven die 1580 W eis. Dan mag de auto dus starten, want de minimale vermogenseis is gehaald.
+T (message subj=ems active=True): Je berekening van het vermogen klopt, maar de bron koppelt het starten van een stilstaande auto niet alleen aan die 1580 W, maar ook aan een specifieke zonneconditie. Welke zonneconditie moet volgens de bron aanwezig zijn voordat de auto mag starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=yes: The learner incorrectly assumes the 7A/230V grid measurement satisfies the 'zon' (solar) power requirement, whereas the evidence specifies the condition is based on solar generation ('zon'), not grid import. || gate_repair=template_cap
+
+L (challenge): Ik snap niet waarom je die specifieke zonneconditie noemt; de 6A-rem is toch net om te voorkomen dat de batterij leegtrekt, dus waarom zou de auto dan niet gewoon starten als de som boven de reserve zit?
+T (message subj=ems active=True): Je redeneert logisch, maar de bron maakt een uitzondering: een stilstaande auto start niet zolang de bruikbare som onder de reserve zit, zelfs als de zon 6 A plus 200 W dekt. Welke voorwaarde moet dan wel aanhouden voordat die auto mag starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner questions the premise of the solar condition instead of identifying it as requested. || off_target_streak=1

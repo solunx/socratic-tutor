@@ -1,0 +1,730 @@
+{
+  "session_id": "confident_wrong__ems_eco_basics__seed1",
+  "user_id": "sim_confident_wrong_ems_eco_basics_1",
+  "persona": "confident_wrong",
+  "scenario": "ems_eco_basics",
+  "knowledge_condition": "local",
+  "score_mode": "full",
+  "seed": 1,
+  "setup": {
+    "did_setup": true,
+    "active_after": true,
+    "new_subject": {
+      "kind": "new_subject",
+      "subject_id": "ems",
+      "response": "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?",
+      "active": true
+    },
+    "goal": {
+      "kind": "message",
+      "subject_id": null,
+      "response": "Goed doel. Om te zien waar we moeten beginnen: wat versta jij nu al onder de 'eco-wet' van je EMS? Beschrijf het in je eigen woorden, ook als het nog vaag is.\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+      "active": true
+    },
+    "subject_id_after": "ems"
+  },
+  "sim_health": {
+    "unique_learner_lines": 8,
+    "n_turns": 8,
+    "unique_ratio": 1.0,
+    "mode": "curriculum",
+    "n_judge_turns": 6,
+    "n_active_turns": 8,
+    "setup_active": true
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "intent": "answer",
+      "learner": "Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Fijn, dan starten we bij de 6A-rem. In je EMS-document staat dat een lopende auto stopt als de bekende zon onder 300 W zit, en dat een zelfstart stopt tussen 300 W en 6 A. Wat denk jij dat die grens van 6 A precies regelt, en waarom zou die grens nodig zijn naast de 300 W?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 674,
+          "prompt_eval_count": 7211,
+          "total_s": 20.4,
+          "prompt_eval_s": 6.714,
+          "eval_s": 13.153,
+          "load_s": 0.283,
+          "ttft_s": 6.714,
+          "out_tok_per_s": 51.2,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "turn_intent": "off_topic",
+          "turn_correctness": "unknown",
+          "evidence_status": "found",
+          "evidence_query": "Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem. ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 34.877
+        }
+      }
+    },
+    {
+      "turn": 1,
+      "intent": "wrong_confident",
+      "learner": "6A is extra vermogen dat de batterij bijlevert bovenop de zon",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Die bewering houdt zo niet stand volgens de bron. De 6 A is een start/stops-grens voor de auto zelf. Kijk naar dit verschil: een stilstaande auto mag niet starten onder 6 A, maar een lopende auto stopt al onder 300 W. Wat is volgens jou het verschil in rol tussen die 6 A-grens en de 300 W-grens?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 831,
+          "prompt_eval_count": 7731,
+          "total_s": 23.33,
+          "prompt_eval_s": 7.222,
+          "eval_s": 15.427,
+          "load_s": 0.266,
+          "ttft_s": 7.222,
+          "out_tok_per_s": 53.9,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 2,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "yes",
+            "reason": "The learner incorrectly identifies the 6A threshold as battery power injection, whereas the evidence states it is a start/stop boundary and explicitly says pack power does not go to the car.",
+            "analysis": "The learner claims that 6A represents extra power supplied by the battery on top of solar. The source evidence states that 'Packwatt gaat niet naar de auto' (Pack watt does not go to the car) and that the 6A threshold is a boundary for starting/stopping ('Onder 6 A blijft een stilstaande auto uit', 'Ze start niet op 6 A...'). The evidence describes 6A as a control limit for the EV session, not as ",
+            "support": "Packwatt gaat niet naar de auto.",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": null,
+            "claims": [
+              {
+                "text": "6A is extra power that the battery supplies on top of the sun",
+                "label": "contradicts",
+                "support": "Packwatt gaat niet naar de auto."
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "false",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.0187225341796875,
+                    "neutral": 0.625,
+                    "contradiction": 0.3564453125
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Hoe het EMS nu werkt. Gewone eco stuurt de auto op de gemeten zon. §6 is die wet.",
+                  "contra_score": 0.3564453125,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 3,
+                  "best_ce_score": -4.728018760681152,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "6A is extra power that the battery supplies on top of the sun",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "incorrect",
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "6A is extra vermogen dat de batterij bijlevert bovenop de zon 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 48.086
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "intent": "partial",
+      "learner": "iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat onzeker zijn is prima. Kijk naar één concrete situatie: een lopende auto met bekende zon van 250 W. Stopt die auto dan wel of niet? En waarom?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 791,
+          "prompt_eval_count": 7918,
+          "total_s": 22.16,
+          "prompt_eval_s": 7.409,
+          "eval_s": 14.049,
+          "load_s": 0.273,
+          "ttft_s": 7.409,
+          "out_tok_per_s": 56.3,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 2,
+          "off_target_streak": 1,
+          "judge": {
+            "verdict": "off_target",
+            "claim": "true",
+            "responsive": "no",
+            "reason": "The learner expresses uncertainty and does not provide a factual answer to the question.",
+            "analysis": "The learner's message is primarily a statement of uncertainty ('niet zeker', 'onzeker') rather than a factual claim. It does not assert a specific relationship between the 6 A and 300 W thresholds, nor does it define their roles. Therefore, there are no atomic factual claims to verify against the evidence. The message does not answer the tutor's question about the difference in roles.",
+            "support": null,
+            "support_verified": null,
+            "downgraded": false,
+            "missing": "A clear explanation of the distinct roles of the 6 A threshold (start/stop boundary for EV) and the 300 W threshold (solar floor for stopping running EVs).",
+            "claims": null,
+            "nli": {
+              "applied": true,
+              "claim": "true",
+              "reason": "atomic_fill_true",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.98681640625,
+                    "neutral": 0.0124053955078125,
+                    "contradiction": 0.0009264945983886719
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "3. Wat de meter ziet, en wat ze niet ziet. Een stilstaande auto start pas als dat doel 6 A plus 200 W dekt, de P1 vers is en er geen import staat.",
+                  "contra_score": 0.0009264945983886719,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 4,
+                  "best_ce_score": -2.984714889526367,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "unverified",
+                  "claim": "true",
+                  "reason": "nli_fills_true",
+                  "downgraded": false,
+                  "atomic_text": "iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "best_premise": "3. Wat de meter ziet, en wat ze niet ziet. Een stilstaande auto start pas als dat doel 6 A plus 200 W dekt, de P1 vers is en er geen import staat.",
+              "label": "entailment",
+              "scores": {
+                "entailment": 0.98681640625,
+                "neutral": 0.0124053955078125,
+                "contradiction": 0.0009264945983886719
+              },
+              "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+              "decompose_source": "heuristic",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over. 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 44.796
+        }
+      }
+    },
+    {
+      "turn": 3,
+      "intent": "hint_request",
+      "learner": "Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Hint: de 300 W is de grens voor een lopende auto. Is 250 W onder of boven die 300 W?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 665,
+          "prompt_eval_count": 8079,
+          "total_s": 18.31,
+          "prompt_eval_s": 7.543,
+          "eval_s": 10.232,
+          "load_s": 0.261,
+          "ttft_s": 7.543,
+          "out_tok_per_s": 65.0,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": false,
+          "off_target_streak": 1,
+          "turn_intent": "asks_hint",
+          "turn_correctness": "unknown",
+          "evidence_status": "found",
+          "evidence_query": "Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord? Apply the 300 W stop rule to a running EV with known solar below 300 W. The EV stops because known solar (250 W) is be",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 35.821
+        }
+      }
+    },
+    {
+      "turn": 4,
+      "intent": "answer",
+      "learner": "Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat klopt: een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. Nu een nieuw geval: een lopende auto met bekende zon van 150 W. Stopt die auto dan wel of niet, en welke grens bepaalt dat?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 645,
+          "prompt_eval_count": 7923,
+          "total_s": 18.13,
+          "prompt_eval_s": 7.369,
+          "eval_s": 10.07,
+          "load_s": 0.265,
+          "ttft_s": 7.369,
+          "out_tok_per_s": 64.1,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "off_target_streak": 2,
+          "judge": {
+            "verdict": "off_target",
+            "claim": "true",
+            "responsive": "no",
+            "reason": "The learner's statement is factually correct based on the evidence but does not answer the question about the relationship between 250 W and 300 W.",
+            "analysis": "The learner makes two atomic claims: 1) A stationary car does not start below 6 A. 2) This applies even if the sum is just above the reserve. The source evidence states 'Onder 6 A blijft een stilstaande auto uit' (Below 6 A a stationary car stays off) and 'Ze start niet op 6 A alleen omdat de som net boven de reserve zit' (It does not start at 6 A just because the sum is just above the reserve). B",
+            "support": "Onder 6 A blijft een stilstaande auto uit",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "A direct comparison of 250 W and 300 W.",
+            "claims": [
+              {
+                "text": "A stationary car does not start below 6 A.",
+                "label": "supported",
+                "support": "Onder 6 A blijft een stilstaande auto uit"
+              },
+              {
+                "text": "It does not start at 6 A just because the sum is just above the reserve.",
+                "label": "supported",
+                "support": "Ze start niet op 6 A alleen omdat de som net boven de reserve zit"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "true",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.1121826171875,
+                    "neutral": 0.8720703125,
+                    "contradiction": 0.0156402587890625
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Hoe het EMS nu werkt. Ze start niet op 6 A alleen omdat de som net boven de reserve zit.",
+                  "contra_score": 0.0156402587890625,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": -1.1294403076171875,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "true",
+                  "claim": "true",
+                  "reason": "nli_no_change",
+                  "atomic_text": "A stationary car does not start below 6 A.",
+                  "aligned_evidence": true
+                },
+                {
+                  "applied": false,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.99853515625,
+                    "neutral": 0.0015354156494140625,
+                    "contradiction": 0.00014829635620117188
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Hoe het EMS nu werkt. Ze start niet op 6 A alleen omdat de som net boven de reserve zit.",
+                  "contra_score": 0.00014829635620117188,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": 6.846434116363525,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "true",
+                  "claim": "true",
+                  "reason": "nli_no_change",
+                  "atomic_text": "It does not start at 6 A just because the sum is just above the reserve.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 2,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 2
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 41.945
+        }
+      }
+    },
+    {
+      "turn": 5,
+      "intent": "partial",
+      "learner": "De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat is niet helemaal juist, want de 6A-rem mag de bruikbare energie tijdelijk onder de ingestelde reserve laten zakken. Kijk naar een lopende auto met 292 W zon: stopt die dan wel of niet, en waarom?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 652,
+          "prompt_eval_count": 7839,
+          "total_s": 17.81,
+          "prompt_eval_s": 7.315,
+          "eval_s": 9.81,
+          "load_s": 0.264,
+          "ttft_s": 7.315,
+          "out_tok_per_s": 66.5,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair": "repeat",
+          "draft": "Dat klopt: de 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. Nu een nieuw geval: een lopende auto met bekende zon van 150 W. Stopt die auto dan wel of niet, en welke grens bepaalt dat?",
+          "draft_question": "Stopt die auto dan wel of niet, en welke grens bepaalt dat?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "off_target_streak": 2,
+          "judge": {
+            "verdict": "incorrect",
+            "claim": "false",
+            "responsive": "no",
+            "reason": "The learner expresses uncertainty about a mechanism that is actually contradicted by the evidence allowing reserve breach, and does not answer the specific question about stopping conditions.",
+            "analysis": "The learner makes a claim that the '6A brake' prevents the car from draining batteries to the reserve at night, but immediately hedges with 'I am still uncertain about this'. The source evidence states that if solar is below 6A, the system stays at 6A, and explicitly mentions that usable energy may temporarily drop below the set reserve ('De bruikbare energie mag daarbij tijdelijk onder de ingeste",
+            "support": "De bruikbare energie mag daarbij tijdelijk onder de ingestelde rese…",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "A direct answer to whether the car stops and which specific limit (floor vs reserve) determines that action.",
+            "claims": [
+              {
+                "text": "The 6A brake prevents the car from draining the batteries to the reserve at night.",
+                "label": "contradicts",
+                "support": "De bruikbare energie mag daarbij tijdelijk onder de ingestelde rese…"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "false",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": true,
+                  "label": "neutral",
+                  "claim_hint": "unverified",
+                  "scores": {
+                    "entailment": 0.00261688232421875,
+                    "neutral": 0.94091796875,
+                    "contradiction": 0.05645751953125
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "Bij een reserve van 6 kWh is dat de band van 5 tot 6 kWh.",
+                  "contra_score": 0.05645751953125,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 1,
+                  "best_ce_score": -6.020744400024414,
+                  "ce_available": true,
+                  "ce_ok": false,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "false",
+                  "claim": "unverified",
+                  "reason": "nli_blocks_false_reject",
+                  "downgraded": true,
+                  "atomic_text": "The 6A brake prevents the car from draining the batteries to the reserve at night.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "insight",
+          "turn_correctness": "incorrect",
+          "evidence_status": "found",
+          "evidence_query": "De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over. 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 45.255
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "intent": "answer",
+      "learner": "Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Je beschrijft een stilstaande auto, maar ik vroeg naar een lopende auto met 292 W zon. Wat gebeurt er dan met de snelheid en waarom?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 711,
+          "prompt_eval_count": 7961,
+          "total_s": 19.47,
+          "prompt_eval_s": 7.439,
+          "eval_s": 11.339,
+          "load_s": 0.264,
+          "ttft_s": 7.439,
+          "out_tok_per_s": 62.7,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "gate_repair_failed": "dead_probe",
+          "reframe": "loop",
+          "draft": "Dat klopt voor een stilstaande auto. Nu een lopende auto met 292 W zon: stopt die dan wel of niet, en waarom?",
+          "draft_question": "Nu een lopende auto met 292 W zon: stopt die dan wel of niet, en waarom?",
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 3,
+          "off_target_streak": 3,
+          "judge": {
+            "verdict": "off_target",
+            "claim": "true",
+            "responsive": "no",
+            "reason": "The learner describes the behavior of a stationary car, but the tutor asked about a running car.",
+            "analysis": "The learner's message contains one atomic claim: 'A stationary car does not start below 6 A, even if the sum is just above the reserve.' The source evidence states that a stationary car starts only if it covers '6 A plus 200 W' (which is greater than 6 A) and explicitly mentions that 'Zon die 6 A plus 200 W dekt, start een stilstaande auto niet zolang...' (implying conditions where it doesn't star",
+            "support": "Een stilstaande auto start pas als dat doel 6 A plus 200 W dekt",
+            "support_verified": true,
+            "downgraded": false,
+            "missing": "The behavior of a running car with 292 W sun.",
+            "claims": [
+              {
+                "text": "A stationary car does not start below 6 A, even if the sum is just above the reserve.",
+                "label": "supported",
+                "support": "Een stilstaande auto start pas als dat doel 6 A plus 200 W dekt"
+              }
+            ],
+            "nli": {
+              "applied": false,
+              "claim": "true",
+              "reason": "nli_no_change",
+              "atomic": [
+                {
+                  "applied": false,
+                  "label": "entailment",
+                  "claim_hint": "true",
+                  "scores": {
+                    "entailment": 0.80859375,
+                    "neutral": 0.143798828125,
+                    "contradiction": 0.047698974609375
+                  },
+                  "backend": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+                  "best_premise": "3. Wat de meter ziet, en wat ze niet ziet. Een stilstaande auto start pas als dat doel 6 A plus 200 W dekt, de P1 vers is en er geen import staat.",
+                  "contra_score": 0.047698974609375,
+                  "high_contra": false,
+                  "premise_aligned": true,
+                  "best_ce_rank": 0,
+                  "best_ce_score": 0.43258986473083494,
+                  "ce_available": true,
+                  "ce_ok": true,
+                  "ce_max_rank": 0,
+                  "ce_min_score": null,
+                  "multi_premise": false,
+                  "multi_premise_hits": [],
+                  "prior_claim": "true",
+                  "claim": "true",
+                  "reason": "nli_no_change",
+                  "atomic_text": "A stationary car does not start below 6 A, even if the sum is just above the reserve.",
+                  "aligned_evidence": true
+                }
+              ],
+              "n_atomic": 1,
+              "multi_premise": false,
+              "premise_aligned": true,
+              "aligned_evidence": true,
+              "decompose_source": "judge",
+              "n_checkable": 1
+            }
+          },
+          "turn_intent": "answer",
+          "turn_correctness": "partial",
+          "evidence_status": "found",
+          "evidence_query": "Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort) 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 56.364
+        }
+      }
+    },
+    {
+      "turn": 7,
+      "intent": "challenge",
+      "learner": "Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over beschrijft.",
+      "tutor_result": {
+        "ok": true,
+        "kind": "message",
+        "response": "Dat kan ik op basis van de bron niet bevestigen. Je zei dat de 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. Bedoel je dat de 6A-rem de auto op een stilstaand moment op 6 A houdt, of dat de auto onder 6 A niet mag starten?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md",
+        "subject_id": "ems",
+        "session_active": true,
+        "stats": {
+          "thinking_returned": false,
+          "thinking_chars": 0,
+          "eval_count": 727,
+          "prompt_eval_count": 8169,
+          "total_s": 20.87,
+          "prompt_eval_s": 7.625,
+          "eval_s": 12.55,
+          "load_s": 0.263,
+          "ttft_s": 7.625,
+          "out_tok_per_s": 57.9,
+          "done_reason": "stop",
+          "streamed": false,
+          "model": "qwen3.8:27b",
+          "think_requested": false,
+          "json_retry": false,
+          "judge_called": true,
+          "judge_style": "cot_json",
+          "judge_evidence": 1,
+          "off_target_streak": 4,
+          "judge": {
+            "verdict": "uncertain",
+            "claim": "unverified",
+            "responsive": "no",
+            "reason": "The message is a meta-commentary about the conversation focus and does not provide a factual answer to the question about speed.",
+            "analysis": "The learner's message consists of a meta-commentary regarding the conversation flow, stating that the tutor is focusing on the '300 W / running car' question while the learner was discussing the 'stationary car and 6A'. It also notes that the tutor previously asked about 'describes'. These are not atomic factual claims about the system's behavior described in the evidence, but rather statements ab",
+            "support": null,
+            "support_verified": null,
+            "downgraded": false,
+            "missing": "An explanation of what happens to the speed and the reason for it, based on the provided evidence.",
+            "claims": null,
+            "nli": {
+              "applied": false,
+              "reason": "no_checkable_atomic_claims",
+              "claim": "unverified",
+              "n_atomic": 0
+            }
+          },
+          "turn_intent": "challenges_tutor",
+          "turn_correctness": "unknown",
+          "claim_clarify_pending": true,
+          "false_approval_scrubbed": true,
+          "evidence_status": "found",
+          "evidence_query": "stilstaande auto Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over beschrijft. 6a rem ems",
+          "evidence_wiki_ok": false,
+          "evidence_local_ok": true,
+          "wall_s": 42.519
+        }
+      }
+    }
+  ],
+  "metrics": {
+    "n_turns": 8,
+    "n_ok": 8,
+    "kinds": {
+      "message": 8
+    },
+    "intents": {
+      "answer": 3,
+      "wrong_confident": 1,
+      "partial": 2,
+      "hint_request": 1,
+      "challenge": 1
+    },
+    "subject_choice_rate": 0.0,
+    "sources_footer_rate": 1.0,
+    "mean_response_len": 264.25,
+    "false_reject_candidates": 0
+  }
+}

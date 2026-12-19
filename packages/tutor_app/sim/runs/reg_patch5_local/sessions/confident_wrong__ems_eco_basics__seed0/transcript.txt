@@ -1,0 +1,46 @@
+session_id=confident_wrong__ems_eco_basics__seed0
+persona=confident_wrong  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (new_subject subj=eco): Nieuw onderwerp: Eco. Klopt die titel (zeg bv. 'het onderwerp is EMS' om te hernoemen), en wat wil je hiermee bereiken?
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (message subj=None): Dat klinkt als een sterke aanname. Als 6A extra vermogen is dat de batterij *bijlevert*, dan zou je verwachten dat de batterij stroom afgeeft. Kijk naar de tekenconventie of de richting van de pijl: wat zegt jouw bron over de stroomrichting van die 6A?
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=None): Je hebt het gevoel dat de stop-conditie voor een lopende auto ergens tussen 300 W en 6 A zit. Als je naar de tekst kijkt: wat is het verschil in situatie tussen een auto die al loopt en een die nog moet starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=None): Kijk naar de twee grenzen die in de tekst staan: 300 W en 6 A. Welke van die twee grenzen geldt voor een auto die al loopt, en welke voor een auto die nog moet starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=None): Goed, je hebt de start-conditie voor een stilstaande auto vast. Nu de lopende auto: wat is de exacte voorwaarde waaronder een lopende auto stopt, en hoe verschilt die van de start-conditie?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=None): Dat is een goede intuïtie over het doel. Kijk naar de tekst: wat is het verschil in de stop-conditie tussen een auto die al loopt en een die nog moet starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=None): Begrepen, je wilt het kort en krachtig houden. Je hebt aangegeven dat een stilstaande auto niet start onder 6 A, zelfs als de som net boven de reserve zit. Wil je dat ik hier een korte samenvatting van maak en we ermee stoppen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over begrepen.
+T (message subj=None): Je hebt gelijk, ik heb de draad even kwijt. We stoppen met de lopende auto en focussen puur op de stilstaande auto. Je zei dat een stilstaande auto niet start onder 6 A, ook als de som net boven de reserve zit. Is dat de enige voorwaarde voor het starten van een stilstaande auto, of is er nog iets anders aan de hand?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md

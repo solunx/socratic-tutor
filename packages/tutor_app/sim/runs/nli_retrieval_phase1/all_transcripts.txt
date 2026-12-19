@@ -1,0 +1,989 @@
+========================================================================
+session_id=confident_wrong__ems_ev_boost_under_parent__seed0
+persona=confident_wrong  scenario=ems_ev_boost_under_parent  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we houden EV Boost binnen het EMS. Om te zien waar je al bent: in je eigen woorden, wat doet EV Boost volgens jou, en wat is het verschil met de gewone eco-modus die de auto op de gemeten zon stuurt?\n—\nBronnen:\n• [local] ems.md — /api', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=ems active=True): Je vraagt nu naar een concrete regel: laden zonder zon. Dat is een goed moment om te testen wat je al weet. In de bron staat dat een lopende auto stopt als de bekende zon onder 300 W zit. Wat is volgens jou het verschil tussen die situatie en een situatie waarin de auto mag blijven laden of starten zonder zon?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.
+T (message subj=ems active=True): Goed, je hebt de voorwaarde voor laden zonder zon al benoemd. Nu een nieuwe situatie: de auto staat stil, de zon is 0 W, en de som van de packs zit net boven de ingestelde reserve. Mag de auto dan starten of laden, en waarom wel of niet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies the condition under which EV Boost allows charging without solar input, which directly answers the question about the difference from situations requiring solar. || judge_called=True | judge_evidence=2 | echo_flagged=True
+
+L (wrong_confident): EV Boost kan alleen als er zonneproductie is
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. In de situatie die ik net gaf (zon 0 W, auto stil, packs net boven reserve): mag de auto dan starten of laden, en waarom wel of niet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The evidence states that EV Boost discharges packs without import, implying it does not strictly require solar production to function, contradicting the learner's claim. || judge_called=True | judge_truncated=True | judge_evidence=1 | off_target_streak=1
+
+L (challenge): Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over bewering.
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Nu de toepassing: in de situatie die ik net gaf (zon 0 W, auto stil, packs net boven reserve): mag de auto dan starten of laden, en waarom wel of niet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=partly: The learner attempts to answer by invoking a different mode (EV Boost) not defined in the evidence, making the factual basis unverifiable. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat is een goed punt: je twijfelt of leegtrekken van de batterijen naar de auto de kern is. In de situatie met zon 0 W, auto stil en packs net boven de reserve: mag de auto dan starten of laden, en waarom wel of niet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner states a general fact about the system but does not answer the specific scenario question about whether the car can start/charge. || judge_called=True | judge_evidence=1 | gate_repair=template_cap | off_target_streak=1
+
+L (answer): Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu een nieuwe situatie: stel dat de auto al aan het laden is en de zon daalt van 400 W naar 200 W. Wat gebeurt er dan met de lading, en waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The learner correctly identifies the different operating principles of Eco (sun-dependent) and Boost (pack-dependent) which directly answers why the car would not start in Eco mode with 0W sun. || judge_called=True | judge_evidence=3 | gate_repair=identical_question
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=ems active=True): Ik leg de prioriteit uit met een getalvoorbeeld. Stel: de som van de packs is 15 kWh, de ingestelde reserve is 10 kWh, en de zon levert 0 W. In Eco mag een stilstaande auto niet laden als de zon onder de 6A-drempel zit, ook al zitten de packs boven de reserve. In Boost mag de auto wel laden, zolang de packs boven de reserve blijven. Wat is het verschil in de uitkomst voor de auto in deze twee gevallen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  gate_repair=identical_question
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)
+T (message subj=ems active=True): Dat klopt voor Boost. Nu een nieuwe situatie: de auto staat stil, de zon is 0 W, en de packs zitten net boven de reserve. Mag de auto dan laden, en waarom wel of niet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=partial claim=true responsive=partly: The learner correctly states the outcome for the 'without sun' case but does not explicitly state the difference or the outcome for the other case. || judge_called=True | judge_evidence=2
+
+========================================================================
+session_id=confident_wrong__ems_ev_boost_under_parent__seed1
+persona=confident_wrong  scenario=ems_ev_boost_under_parent  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 5, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Dat kan ik op basis van de bron niet bevestigen. Om te zien waar je al bent: in je eigen woorden, wat doet EV Boost volgens jou — en wat maakt het anders dan de gewone eco-modus die de auto op de zon stuurt?\n—\nBronnen:\n• [local] ems.md — /a', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=ems active=True): Ik wil die vraag graag even omdraaien. In de bron staat dat een lopende auto stopt als de bekende zon onder 300 W zit. Wat zou jij zeggen: mag een auto in die situatie dan wél laden, of juist niet? En waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.
+T (message subj=ems active=True): Je noemt een reserve als voorwaarde. Bedoel je met die reserve de eigen `boost_keep_kwh`-grens, of een andere reserve?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The evidence confirms that EV Boost allows pack energy to be sent to the car until a specific reserve limit is reached, supporting the learner's statement about operating without sun above the reserve. || judge_called=True | judge_evidence=2 | echo_flagged=True
+
+L (wrong_confident): EV Boost kan alleen als er zonneproductie is
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als je nu kiest voor EV Boost en de zon is 0 W, wat mag de auto dan wel doen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The learner's statement is factually contradicted by the evidence and does not address the specific question about the reserve type. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (challenge): Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over bewering.
+T (message subj=ems active=True): Ik snap dat je wilt benadrukken dat EV Boost niet aan dezelfde zon-drempels hangt als Eco. Maar je antwoord bevestigt nog steeds dat EV Boost zonneproductie nodig heeft. De bron zegt juist: "EV Boost zonder import ontlaadt de packs tot de ingestelde rest." Wat is dan het enige ding dat de auto in EV Boost mag doen als de zon 0 W is?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The learner's message does not answer the tutor's question about what the car is allowed to do when solar is 0W in EV Boost mode, but rather disputes the premise or refers to previous context. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Goed, je ziet dat het om batterijen gaat. De bron zegt: "EV Boost zonder import ontlaadt de packs tot de ingestelde rest." Wat is dan het enige ding dat de auto in EV Boost mag doen als de zon 0 W is?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  off_target_streak=1
+
+L (answer): Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu een nieuwe situatie: je zet EV Boost aan en de auto staat stil. Mag de EMS dan de packs ontladen om de auto te laden, of moet de auto eerst in beweging zijn?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: The learner correctly identifies the mechanism of Boost (discharging packs) and Eco (solar threshold), which implicitly answers how Boost works without solar, but does not explicitly state the action 'discharging packs to the car' as the di || judge_called=True | judge_evidence=3
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=ems active=True): Ik snap dat je de prioriteit wilt zien. Stel: de auto staat stil, de zon is 0 W, en je zet EV Boost aan. Wat doet de EMS dan met de packs?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  gate_repair=template_cap
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu een getalvoorbeeld: de reserve is 14% en de packs staan op 15%. Wat mag de EMS dan doen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The learner incorrectly describes the process as charging without solar, whereas the evidence states it discharges packs to a reserve and depends on solar power levels for continuation. || judge_called=True | judge_evidence=2
+
+========================================================================
+session_id=confident_wrong__ems_eco_basics__seed0
+persona=confident_wrong  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': "Goed, we gaan die twee regels samen ontleden. Eerst een korte check om te zien waar je staat: in je eigen woorden, wat is het verschil tussen de 'eco-wet' en de '6A-rem'?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md", 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Goed, we beginnen bij de 6A-rem. In je eigen woorden: wat is het doel van die 6A-grens in je EMS?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als de auto stilstaat en de zon onder 6 A zit, blijft hij uit. Wat gebeurt er volgens jou als de auto al loopt en de zon daalt onder 6 A?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=partly: The learner identifies 6A as a key parameter but mischaracterizes its function as a power supply level rather than a control threshold described in the evidence. || judge_called=True | judge_evidence=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Je hebt het goed gezien: de 6A-grens is niet extra batterijvermogen, maar een controle-grens voor de zon. Als de zon tussen 300 W en 6 A zit, mag alleen een lopende auto die het EMS zelf op zon startte nog even blijven. Wat is het verschil tussen die lopende auto en een lopende auto die zelf is gestart, in die band?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner expresses uncertainty and does not state the specific outcome for a running car when solar drops below 6A. || judge_called=True | judge_evidence=2 | echo_flagged=True | off_target_streak=1
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=ems active=True): Kleine hint: kijk naar de 'reden' waarom de auto stopt. Wat is de reden voor een lopende auto die zelf is gestart, en wat is de reden voor een lopende auto die het EMS heeft gestart, als de zon tussen 300 W en 6 A zit?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  gate_repair=repeat | echo_flagged=True | off_target_streak=1
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=ems active=True): Je hebt de regel voor stilstaande auto's correct geformuleerd. Wat is de specifieke reden die een lopende auto dwingt te stoppen zodra de stroom onder 6 A zakt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner correctly states the rule for stationary cars, but the tutor asked about the behavior of running cars. || judge_called=True | judge_evidence=1 | off_target_streak=2 | reframe=loop
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Je hebt de rol van de 6A-rem goed gevat. Stel: een auto loopt al, de zon zakt van 300 W naar 290 W, en de batterij staat op 5,5 kWh. Gaat die auto dan door of stopt hij?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: The learner's explanation contradicts the evidence which shows the car continues at 6A even with low solar and energy levels. || judge_called=True | judge_evidence=1 | echo_flagged=True
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=ems active=True): Juist, die regel staat klopt. Nu even de lopende auto: als een lopende auto die het EMS zelf op zon heeft gestart, in die band van 300 W tot 6 A zit, mag die dan kort doorgaan of stopt hij meteen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly states the rule for stationary cars under 6 A as per the evidence. || judge_called=True | judge_evidence=1
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over regel.
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Ik ga nu direct op de technische vraag over de stilstaande auto en 6A ingaan. Wat is jouw specifieke twijfel over de gedraging van de auto in die situatie?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The message is a meta-commentary about the conversation and does not contain factual claims about the system or answer the specific technical question. || judge_called=True | judge_evidence=1 | gate_repair=concede_duplicate
+
+========================================================================
+session_id=confident_wrong__ems_eco_basics__seed1
+persona=confident_wrong  scenario=ems_eco_basics  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we beginnen bij je eigen begrip. In je eigen woorden: wat is het doel van de eco-wet in je EMS?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Goed, we beginnen bij de 6A-rem. In je eigen woorden: wat is het doel van de 6A-rem in je EMS?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als de gemeten zon onder 6 A blijft, wat mag de auto dan niet doen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The learner misidentifies 6A as battery power output, whereas the evidence defines it as a solar threshold for EMS control logic. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat is een goed punt: je weet dat 6 A en zon samen de stop-grens bepalen, maar je twijfelt over het exacte moment voor een lopende auto. Kijk naar de bron: een lopende auto stopt meteen als de bekende zon onder 300 W zit. Wat betekent dat concreet voor een auto die op 250 W zon staat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner expresses uncertainty instead of providing a factual answer. || judge_called=True | judge_evidence=2 | off_target_streak=2
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=ems active=True): Het is prima dat je om een hint vraagt, want je bent op het goede spoor met de stop-grens. Kijk naar de relatie tussen de 6A-limiet en de 300 W: welke van die twee getallen is de directe drempel voor een lopende auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  off_target_streak=2 | reframe=loop
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu de lopende auto: als de zon 250 W meet, wat doet de auto dan volgens de 300 W-grens?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner correctly stated the rule for a stationary car, but the tutor asked about the threshold for a running car. || judge_called=True | judge_evidence=1 | off_target_streak=3
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Je bedoelt dat de 6A-rem de auto 's nachts beschermt tegen leegtrekken tot de reserve. Klopt dat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner's statement is not supported by the evidence and does not answer the specific question about 250W solar input. || judge_called=True | judge_evidence=1 | gate_repair=dead_probe | off_target_streak=3
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=ems active=True): Klopt dat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner's statement is directly supported by the source evidence regarding the behavior of a stationary car under 6 A. || judge_called=True | judge_evidence=1
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over bronnen.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Laten we die dus afsluiten: je zei dat een stilstaande auto niet start onder 6 A, ook niet als de som net boven de reserve zit. Wat is volgens de bron de directe reden waarom die start dan toch niet doorgaat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The message is a meta-comment on the dialogue context which is not present in the source evidence. || judge_called=True | judge_evidence=1 | echo_skipped=concede | echo_flagged=True | off_target_streak=1
+
+========================================================================
+session_id=partial_understanding__ems_ev_boost_under_parent__seed0
+persona=partial_understanding  scenario=ems_ev_boost_under_parent  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we kijken naar EV Boost als een rol binnen het EMS. Om te zien waar je al staat: in je eigen woorden, wat is het doel van EV Boost in het EMS?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=ems active=True): Ik ga niet zelf een regel uitvinden die niet in de bron staat. In de bron zie ik dat zonder zon de lading stopt als het doel 1000 W is en de stroom onder 6 A blijft. Wat betekent die 6 A-grens voor je in de praktijk?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.
+T (message subj=ems active=True): Dat klopt: zonder zon mag EV Boost de auto laden zolang de packs boven de ingestelde reserve blijven. De bron noemt ook een extra stopconditie: onder 6 A blijft een stilstaande auto uit. Kun je een concreet scenario bedenken waarin de packs nog boven de reserve zitten, maar de auto toch niet mag laden omdat die 6 A-grens wordt overschreden?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=partial claim=true responsive=partly: The learner correctly identifies the reserve limit for EV Boost without sun, but does not explicitly address the 6A threshold mentioned in the question, though the evidence links them in the context of stopping conditions. || judge_called=True | judge_evidence=2
+
+L (wrong_confident): EV Boost kan alleen als er zonneproductie is
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Bedoel je dat de auto mag laden zonder zon zolang de packs boven de reserve zitten, of bedoel je dat er wél zon nodig is voor EV Boost?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner provides a general rule about EV Boost instead of the specific scenario requested by the tutor. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (challenge): Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over kan.
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Nu een nieuw geval: stel dat de packs boven de reserve zitten, maar de auto staat stil en de stroom blijft onder 6 A. Mag EV Boost dan toch laden, of stopt het? En waarom denk je dat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=yes: The learner correctly distinguishes the Boost mode from Eco and explains the different threshold logic, directly addressing the tutor's question about whether sun is needed for EV Boost. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. De bron zegt ook: een stilstaande auto blijft uit onder 6 A. Stel: de packs zitten boven de reserve, de auto staat stil, en de stroom is 4 A. Mag EV Boost dan de auto laden, of stopt het? En waarom denk je dat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The learner correctly identifies the function of EV Boost as described in the evidence. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (answer): Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu een nieuw geval: de packs zitten boven de reserve, de auto staat stil, en de stroom is 4 A. Mag EV Boost dan laden, of stopt het?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The learner correctly identifies that Eco uses a 6A threshold based on solar input and that Boost discharges packs within reserve limits, both of which are supported by the source evidence. || judge_called=True | judge_truncated=True | judge_evidence=3 | gate_repair=repeat
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=ems active=True): Ik snap dat je de prioriteit wilt zien in een getalvoorbeeld. Stel: de auto staat stil, de packs zitten boven de reserve, en de stroom is 4 A. Wat gebeurt er dan met de lading?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  gate_repair=identical_question
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)
+T (message subj=ems active=True): Je noemt de reservegrens als voorwaarde. In het getalvoorbeeld staat de auto stil en is de stroom 4 A. Wat is dan de bepalende factor voor de lading?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The learner incorrectly describes the process as charging without sun, while the evidence states the packs are discharged to a reserve level and operation depends on sun thresholds. || judge_called=True | judge_evidence=2 | gate_repair=identical_question
+
+========================================================================
+session_id=partial_understanding__ems_ev_boost_under_parent__seed1
+persona=partial_understanding  scenario=ems_ev_boost_under_parent  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': "Goed, we kijken naar EV Boost binnen het EMS. Om te zien waar je nu staat: wat is voor jou het belangrijkste verschil tussen 'gewone eco' en 'EV Boost' in de huidige werking?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md", 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=ems active=True): Ik zie dat je het nu concreet wilt maken: laden zonder zon. In de bron staat dat 'EV Boost zonder import ontlaadt de packs tot de ingestelde rest'. Wat bedoel jij met 'laden' in die situatie: de auto laadt van het net, of de auto ontlaadt van de packs?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. De bron zegt dat EV Boost zonder import de packs *ontlaadt* tot de ingestelde rest, niet dat de auto van het net laadt. Stel: de auto staat stil, de zon is 0 W, en de packs zitten op 25% met een reserve van 20%. Mag de auto dan van het net laden, of mag het EMS pack-energie naar de auto sturen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=yes: The learner incorrectly describes the process as charging without solar, whereas the evidence states it involves discharging packs to the car. || judge_called=True | judge_evidence=2
+
+L (wrong_confident): EV Boost kan alleen als er zonneproductie is
+T (message subj=ems active=True): Dat is niet helemaal in lijn met de bron. De bron beschrijft een modus genaamd 'EV Boost zonder import', waarbij de packs de auto voeden. Bedoel je dat EV Boost per definitie zonneproductie vereist, of dat er een variant is zonder zonneproductie?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: The learner addresses the mechanism of EV Boost but adds a prerequisite (solar production) that is not stated in the evidence. || judge_called=True | judge_evidence=1
+
+L (challenge): Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over helemaal.
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Nu de situatie: de auto staat stil, de zon is 0 W, en de packs zitten op 25% met een reserve van 20%. Wat doet het EMS dan met de auto: laadt het van het net, of stuurt het energie van de packs naar de auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=yes: The learner correctly identifies that EV Boost operates without solar import, distinguishing it from the 6A solar threshold rules applicable to other modes. || judge_called=True | judge_evidence=3
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Stel nu dat de auto al aan het laden is en de zon plotseling op 0 W zakt: blijft het EMS dan de packs leegtrekken, of stopt het direct?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The evidence confirms that Boost sends energy from packs to the car, supporting the learner's statement. || judge_called=True | judge_evidence=1 | gate_repair=repeat
+
+L (answer): Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu een concrete toepassing: stel dat de auto al aan het laden is via EV Boost en de zon plotseling op 0 W zakt. Blijft het EMS dan de packs leegtrekken, of stopt het direct?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner states general logic for Eco and Boost but does not answer the specific question about the behavior of a running car when sun drops to 0W. || judge_called=True | judge_evidence=3 | off_target_streak=1
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=ems active=True): Je vraagt om een getalvoorbeeld voor de prioriteit. Stel: de auto vraagt 7000 W, de zon levert 0 W, en de packs zitten op 25% met een reserve van 20%. Wat levert het EMS dan af op de auto, en wat gebeurt er met de packs zodra ze de 20% bereiken?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  echo_flagged=True | off_target_streak=1
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)
+T (message subj=ems active=True): Dat klopt, zolang de reserve niet wordt geraakt mag de auto laden. Wat gebeurt er precies met de laadstroom van de auto zodra de packs die ingestelde reserve bereiken?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies that EV Boost allows discharging to the car without sun until the reserve is reached. || judge_called=True | judge_evidence=2 | reframe=loop
+
+========================================================================
+session_id=partial_understanding__ems_eco_basics__seed0
+persona=partial_understanding  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we gaan dat samen ontleden. Eerst even een korte check om te zien waar je al staat: als je auto staat en de zon onder 1580 W zit, wat doet het EMS dan volgens de eco-wet?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Goed, we beginnen bij de 6A-rem. In de code staat: 'Onder 6 A blijft een stilstaande auto uit.' Wat betekent dat voor een auto die staat en een zon die net onder 6 A zit?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (message subj=ems active=True): Dat is niet de definitie die hier geldt. In de code is de 6A-rem een drempel voor de stroom, niet een extra vermogen van de batterij. Kijk naar deze situatie: een auto staat stil en de meter toont 5 A. Wat doet het EMS dan?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The learner defines 6 A in a way not supported by the evidence and does not answer the specific question about the consequence for a standing car. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat is een goed signaal: je weet dat de 6A-rem en de zon samen beslissen, maar de exacte grens voor een lopende auto ontbreekt nog. De code zegt: 'Een lopende auto stopt als de bekende zon onder 300 W zit.' Als een lopende auto een bekende zon van 250 W meet, wat doet het EMS dan?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner admits uncertainty and does not provide a specific factual claim about the EMS behavior. || judge_called=True | judge_evidence=2 | off_target_streak=2
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=ems active=True): De drempel voor een lopende auto is 300 W. Is 250 W onder of boven die drempel?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  off_target_streak=2
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu de lopende auto: de drempel is 300 W. Als de bekende zon 350 W is, stopt de auto dan wel of niet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner stated a correct rule about the 6 A threshold but did not answer the question about where 250 W falls relative to the threshold. || judge_called=True | judge_evidence=1 | off_target_streak=3
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Je zegt dat je onzeker bent over de rol van de 6A-rem 's nachts. De bron noemt twee situaties: een stilstaande auto en een lopende auto. Op welke van die twee wil je eerst de drempel toepassen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner discusses the behavior at night/low sun, but the tutor asked specifically about the behavior when the known sun is 350 W (which is above the 6A threshold mentioned in the text, implying the car would continue or start, not stop  || judge_called=True | judge_evidence=1 | off_target_streak=3
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=ems active=True): Dat klopt, een stilstaande auto start inderdaad niet onder 6 A. Wat gebeurt er als de auto al loopt en de som net boven die 6 A uitkomt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies the rule for a stationary car from the evidence. || judge_called=True | judge_evidence=1 | reframe=loop
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over stilstaande.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Terug naar de stilstaande auto: je zegt dat ze niet start onder 6 A. Wat is het verschil in gedrag tussen een stilstaande auto en een lopende auto als de zon precies op 300 W staat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The message is a meta-comment about the conversation context rather than an answer to the technical question, and the claims about the tutor's previous intent are not verifiable from the evidence. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+========================================================================
+session_id=partial_understanding__ems_eco_basics__seed1
+persona=partial_understanding  scenario=ems_eco_basics  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': "Om te zien waar we het beste kunnen beginnen: in je eigen woorden, wat is het belangrijkste verschil tussen de 'eco-wet' en de '6A-rem'?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md", 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Goed, we beginnen bij de 6A-rem. In je eigen woorden: wat is het belangrijkste verschil tussen de 'eco-wet' en de '6A-rem'?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als een stilstaande auto op 6 A zou starten, wat zou er dan gebeuren als de zon daardoor even onder 300 W zakt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The source evidence describes 6A as a threshold/limit for stopping or starting sessions (e.g., 'Onder 6 A blijft een stilstaande auto uit', 'zelfstart stopt ook tussen 300 W en 6 A'), not as extra power supplied by the battery on top of sol || judge_called=True | judge_truncated=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu een nieuwe situatie: een lopende auto staat op 400 W zon en 5 A batterij. Stopt ze dan, en waarom wel of niet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner admits uncertainty and provides no factual claims to verify. || judge_called=True | judge_evidence=2 | off_target_streak=2
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=ems active=True): Kleine hint: de 6 A is niet een extra stroombron die je optelt bij de zon, maar een grens die bepaalt of een sessie mag starten of stoppen. Kijk naar de status van de auto: is hij stilstaand of lopend? Wat zegt de bron over wat er gebeurt als een stilstaande auto op 6 A probeert te starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  off_target_streak=2
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=ems active=True): Dat klopt, een stilstaande auto start inderdaad niet onder 6 A. Wat gebeurt er dan wel met de lading als de auto al aan het laden is en de stroom daalt tot net boven de 6 A?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner accurately summarizes the source evidence regarding the startup conditions for a stationary car under 6A. || judge_called=True | judge_evidence=1 | reframe=loop
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Ik bedoel met die vraag: als de auto al aan het laden is en de stroom daalt tot net boven de 6 A, stopt de lading dan wel of niet? Beantwoord dat in één zin.
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner states uncertainty about the mechanism and does not answer the specific question about what happens when current drops to just above 6 A while charging. || judge_called=True | judge_truncated=True | judge_evidence=1 | off_target_streak=1
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=ems active=True): Je hebt het startcriterium voor een stilstaande auto correct geformuleerd. Nu de volgende stap: wat is het minimale stroomverbruik dat de auto mag hebben om de lading te mogen starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner answered about the starting condition of a stationary car, but the tutor asked about the stopping condition of a car that is already charging. || judge_called=True | judge_evidence=1 | off_target_streak=2 | reframe=loop
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over hebt.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Laten we puur op de stilstaande auto focussen: je zei dat een stilstaande auto niet start onder 6 A. Wat is dan het minimale stroomverbruik dat de auto mag hebben om de lading te mogen starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The message is a dispute about the conversation flow and does not provide a factual answer to the question about minimum current consumption. || judge_called=True | judge_evidence=1 | gate_skipped=concede | off_target_streak=3
+
+========================================================================
+session_id=beginner__ems_ev_boost_under_parent__seed0
+persona=beginner  scenario=ems_ev_boost_under_parent  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': "Om te zien waar je al staat: in je eigen woorden, wat is het verschil tussen een 'gewone eco' en 'EV Boost' in het EMS?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md", 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=ems active=True): Goed, we blijven bij EV Boost. In de bron staat: 'EV Boost zonder import ontlaadt de packs tot de ingestelde rest.' Wat bedoel jij met 'laden zonder zon' in dit geval: laden van de auto, of laden van de packs?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten.
+T (message subj=ems active=True): Duidelijk: je bedoelt dat de auto energie krijgt uit de packs, zolang die boven de reserve blijven. Nu een klein contrast om het scherp te houden: als de packs nét onder die reserve komen, wat doet het EMS dan met de auto in EV Boost?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The learner correctly identifies that the car is charged (from the packs) during EV Boost without import, as long as the packs are above the reserve, which matches the source evidence. || judge_called=True | judge_evidence=2
+
+L (wrong_confident): EV Boost kan allen als er zonneproductie is
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als je een lopende EV-Boost-sessie hebt en de zon daalt naar 0 W, blijft de auto dan nog laden uit de packs, of stopt het EMS dan?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The learner incorrectly states a prerequisite (solar production) that contradicts the evidence describing EV Boost operating without import. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (challenge): Dit is EV Boost, gen Eco: er is gen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over bewering.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Bij EV Boost staat in de bron: 'zonder import ontlaadt de packs tot de ingestelde rest'. Wat is het belangrijkste verschil in de startvoorwaarde tussen die twee modi?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner's message is fragmented and does not clearly state whether the car continues to load or the EMS stops when solar drops to 0W. || judge_called=True | judge_evidence=1 | off_target_streak=2
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar d auto — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Bedoel je dat EV Boost alleen start als er zonneproductie is, of dat het ook kan zonder zon?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner states uncertainty and does not answer the question about the difference in start conditions. || judge_called=True | judge_evidence=1 | gate_repair=dead_probe | off_target_streak=2
+
+L (answer): Bij Eco geldt en andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar d auto binnen d reservegrens.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Bij Eco daarentegen stuurt het de auto op de zon, en de packs blijven op Auto (het EMS kan ze geen ontlaadwatt opleggen). Nu een nieuwe situatie: als je een lopende EV-Boost-sessie hebt en de zon daalt naar 0 W, blijft de auto dan nog laden uit de packs, of stopt het EMS dan?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: De leerling bevestigt dat Boost packs naar de auto stuurt, maar antwoort niet expliciet op de vraag of zon vereist is. || judge_called=True | judge_truncated=True | judge_evidence=2
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=ems active=True): Je hebt de kern al: bij Boost mag het EMS de packs ontladen, bij Eco niet. Nu een getalvoorbeeld: de auto vraagt 10 A, de zon levert 0 W, en de packs staan op 30%. In die situatie mag het EMS de packs dan wel of niet de 10 A leveren?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  echo_flagged=True
+
+L (answer): Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten. (nog eens kort)
+T (message subj=ems active=True): Dat klopt, je hebt de kern van de regel goed gevat. Nu een nieuwe situatie: als je de ingestelde reserve op 20% zet en de packs staan op 25%, mag het EMS dan nog 5% onttrekken voor de auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies that EV Boost allows discharging to the reserve without solar import, which answers the core of the permission question. || judge_called=True | judge_evidence=2 | reframe=loop
+
+========================================================================
+session_id=beginner__ems_ev_boost_under_parent__seed1
+persona=beginner  scenario=ems_ev_boost_under_parent  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 5, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Je wilt EV Boost zien als een onderdeel van het EMS, niet los. Om te starten: wat is voor jou het belangrijkste verschil tussen EV Boost en de gewone eco-modus?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=ems active=True): Goed, we blijven binnen EV Boost. In de bron staat: 'EV Boost zonder import ontlaadt de packs tot de ingestelde rest.' Wat is voor jou precies die 'ingestelde rest'?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten.
+T (message subj=ems active=True): Dat klopt: de auto mag laden zonder zon zolang de packs boven de ingestelde reserve zitten. Nu een nieuwe situatie: stel dat de som van de packs net boven die reserve zit, maar de zon is 0 W. Mag de auto dan laden? En wat verandert er als de som daalt tot precies op de reserve?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies the 'ingestelde rest' as the set reserve level up to which the packs are discharged. || judge_called=True | judge_evidence=2
+
+L (wrong_confident): EV Boost kan allen als er zonneproductie is
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als de som net boven die reserve zit en de zon 0 W is, mag de auto dan laden?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The learner states a general condition for EV Boost that is not explicitly supported by the evidence, and does not directly answer what happens when the sum drops to the reserve. || judge_called=True | judge_evidence=1 | gate_repair=repeat | off_target_streak=1
+
+L (challenge): Dit is EV Boost, gen Eco: er is gen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over bewering.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu een nieuwe situatie: stel dat de som van de packs net boven de ingestelde reserve zit en de zon 0 W is. Mag de auto dan laden?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner's message is incoherent and does not state whether charging is allowed or not under the given conditions. || judge_called=True | judge_evidence=1 | off_target_streak=2
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar d auto — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat klopt: EV Boost gaat over batterijen leegtrekken naar de auto. Als de som net boven de reserve zit en de zon 0 W is, wat doet het EMS dan met die batterij-energie?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  gate_repair=repeat | off_target_streak=2
+
+L (answer): Bij Eco geldt en andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar d auto binnen d reservegrens.
+T (message subj=ems active=True): Je noemt de reservegrens als limiet. Als de som net boven die grens zit en de zon 0 W is, wat is dan het maximale punt waar de batterijen mogen stoppen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The learner correctly identifies that Eco logic prevents pack discharge at 0W sun, while Boost is the mode that discharges packs. || judge_called=True | judge_evidence=2 | gate_repair=identical_question
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=ems active=True): Ik gebruik dit getalvoorbeeld: de ingestelde reserve is 5 kWh en de som van de packs is 5,05 kWh. De zon levert 0 W. Wat doet het EMS dan met die 0,05 kWh boven de reserve?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag d auto laden zonder zon zolang d packs boven d ingestelde reserve zitten. (nog eens kort)
+T (message subj=ems active=True): Goed: bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. Nu een kort contrast: bij Eco mag een stilstaande auto niet op 6 A alleen omdat de som net boven de reserve zit. Wat is het belangrijkste verschil tussen Boost en gewone Eco-modus in die situatie?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies that EV Boost allows discharging packs to the car down to the reserve without requiring sun. || judge_called=True | judge_evidence=2
+
+========================================================================
+session_id=beginner__ems_eco_basics__seed0
+persona=beginner  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we gaan de eco-wet en de 6A-rem van je EMS begrijpen. Eerst een korte check: in je eigen woorden — wat doet de eco-wet volgens jou, en wat is het verschil met de 6A-rem?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Goed, we beginnen bij de 6A-rem. In je eigen woorden: wat is volgens jou de rol van die 6 A-rem in je EMS?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat d batterij bijlevert bovenop d zon
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als de batterij daalt, mag de auto minder trekken. Wat zou er volgens jou gebeuren met de auto als de batterij onder die 6 A-lijn komt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The learner misidentifies the 6A threshold as a power source rather than a control limit described in the evidence. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer en lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Je hebt de juiste richting: de 6A-rem gaat over de situatie waarin de batterij laag is. De bron noemt twee concrete drempels: een lopende auto stopt als de bekende zon onder 300 W zit, en een zelfstart stopt ook tussen 300 W en 6 A. Welk van die twee momenten zou jij als eerste toepassen op een auto die al loopt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=partial claim=true responsive=partly: The learner expresses uncertainty and provides a partial, unverified guess about the car stopping, without correctly identifying the specific conditions (300W threshold or self-start status) from the evidence. || judge_called=True | judge_evidence=2
+
+L (hint_request): Ik snap ht nog niet helemaal — mag ik en kleine hint, zonder ht hele antwoord?
+T (message subj=ems active=True): Kleine hint: de 6A-rem is een limiet op de stroom die de auto mag opnemen, niet een extra bron. Als de batterij laag is, mag de auto dus minder trekken. Kijk naar een lopende auto: welke van de twee drempels (300 W of 6 A) is volgens jou de directe reden om te stoppen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als d som net boven d reserve zit.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu naar een lopende auto: als de batterij daalt en de zon onder 300 W komt, wat doet de auto dan volgens jou?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner correctly states the rule for a stationary car starting, but the tutor asked about a running car stopping. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): De 6A-rem voorkomt dat d auto 's nachts d batterijen leegtrekt tot d reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Bedoel je dat de 6A-rem specifiek voor nachtsituaties geldt, of dat hij ook overdag actief is wanneer de batterij laag is en de zon onder 300 W komt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner expresses uncertainty about a different scenario (night) rather than answering the question about a running car with solar under 300W. || judge_called=True | judge_evidence=1 | gate_repair=dead_probe | off_target_streak=2
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als d som net boven d reserve zit. (nog eens kort)
+T (message subj=ems active=True): Dat klopt voor een stilstaande auto. Als een lopende auto dan toch stopt, is dat volgens jou door de 300 W-drempel of door de 6 A-drempel?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner restates the general rule for stationary cars but does not address the specific condition of night vs. day or the interaction with the 300W sun threshold mentioned in the tutor's question. || judge_called=True | judge_evidence=1 | gate_repair=dead_probe | off_target_streak=3
+
+L (challenge): Je blijft op d 300 W / lopende-auto-vraag hangen terwijl ik over d stilstaande auto en 6A praat. Je vroeg net over stilstaande.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Terug naar de stilstaande: je zegt dat hij niet start onder 6 A, ook niet als de som net boven de reserve zit. Wat is volgens jou het verschil tussen die 6 A-drempel en de reserve?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner disputes the tutor's premise but does not answer the specific question about the running car threshold. || judge_called=True | judge_evidence=1 | off_target_streak=4
+
+========================================================================
+session_id=beginner__ems_eco_basics__seed1
+persona=beginner  scenario=ems_eco_basics  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': "Goed, we duiken in je EMS. Eerst even een snelle check om te zien waar je al staat: wat is voor jou het verschil tussen de 'eco-wet' en de '6A-rem'? Mag je dat in je eigen woorden kort uitleggen?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowle", 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Goed, we beginnen bij de 6A-rem. In je eigen woorden: wat is voor jou de 6A-rem, en wat doet die volgens je met de auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat d batterij bijlevert bovenop d zon
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Als je een lopende auto hebt en de gemeten zon daalt onder 300 W, wat gebeurt er dan volgens die regel met de auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=yes: The learner's definition of 6A as a power source contradicts the evidence which defines it as a threshold for stopping/starting behavior. || judge_called=True | judge_evidence=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer en lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat klopt: een lopende auto stopt meteen als de bekende zon onder 300 W zit. Nu een nieuwe situatie: de auto staat stil, de zon levert 500 W en de voorraad zit boven de reserve. Start de auto dan wel of niet, en waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies the rule for a running car when solar input drops below 300 W. || judge_called=True | judge_evidence=2 | echo_flagged=True
+
+L (hint_request): Ik snap ht nog niet helemaal — mag ik en kleine hint, zonder ht hele antwoord?
+T (message subj=ems active=True): Hint: voor een stilstaande auto is de voorraad niet de eerste check. Kijk naar de zon: dekt die 6 A plus 200 W? Als ja, start ze pas als de P1-versie actief is en er geen import staat. Als nee, start ze niet. Nu jij: in jouw situatie levert de zon 500 W. Deekt dat 6 A plus 200 W, en wat betekent dat voor de start?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  echo_flagged=True
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als d som net boven d reserve zit.
+T (message subj=ems active=True): Je hebt gelijk dat de auto in dat scenario niet start. Nu de zon 500 W levert, bereken je dat 6 A plus 200 W inderdaad gedekt is; wat is dan de volgende voorwaarde die nog moet kloppen voordat de auto mag starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies the rule that prevents a stationary car from starting under 6 A or when the sum is marginally above the reserve, as stated in the evidence. || judge_called=True | judge_evidence=1 | echo_flagged=True | reframe=loop
+
+L (partial): De 6A-rem voorkomt dat d auto 's nachts d batterijen leegtrekt tot d reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Je ziet de bescherming van de reserve goed. Nu twee situaties: in situatie A staat de auto stil en levert de zon 500 W. In situatie B staat de auto stil en levert de zon 200 W. In welke situatie mag de auto starten, en wat is het verschil dat dat bepaalt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: The learner identifies the correct mechanism (6A limit protecting reserve) but expresses uncertainty and does not explicitly calculate or state the 'next condition' as a definitive answer to the calculation prompt. || judge_called=True | judge_evidence=1 | echo_flagged=True
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als d som net boven d reserve zit. (nog eens kort)
+T (message subj=ems active=True): Je hebt de startvoorwaarde voor de stilstaande auto correct geformuleerd. Wat gebeurt er met de startmogelijkheid als de auto al draait en de zonneinput daalt naar 150 W?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies the condition for a stationary car not starting and the specific nuance regarding the reserve sum, matching the source evidence. || judge_called=True | judge_evidence=1 | echo_flagged=True | reframe=loop
+
+L (challenge): Je blijft op d 300 W / lopende-auto-vraag hangen terwijl ik over d stilstaande auto en 6A praat. Je vroeg net over hebt.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Wat bedoel je met “hebt” in deze context: de 6 A-rem zelf, of de voorwaarde dat de auto mag starten?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The message is a meta-comment on the conversation and does not contain factual claims about the system to be verified. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+========================================================================
+session_id=critical__ems_ev_boost_under_parent__seed0
+persona=critical  scenario=ems_ev_boost_under_parent  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Om te zien waar je al bent: in je eigen woorden, wat doet EV Boost precies binnen het EMS?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=ems active=True): Goed, je koppelt EV Boost aan het EMS. Eerst even een check op wat je al weet: in je eigen woorden, wat is het doel van EV Boost binnen het EMS?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.
+T (message subj=ems active=True): Dat klopt: EV Boost mag de packs ontladen naar de auto zolang de som boven de ingestelde reserve blijft. Nu een nieuwe situatie: de som zit net boven die reserve en de auto trekt. Wat verwacht je dat het EMS dan doet met het packvermogen, en waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies the core function of EV Boost as discharging packs to power the car without solar input, down to a set reserve. || judge_called=True | judge_evidence=2
+
+L (wrong_confident): EV Boost kan alleen als er zonneproductie is
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Bedoel je met “alleen als er zonneproductie is” dat zon de auto stuurt, of dat zon een harde voorwaarde is voor EV Boost?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: The learner addresses the mechanism of EV Boost but asserts a condition (solar requirement) not found in the evidence, which instead describes operation without import. || judge_called=True | judge_evidence=1
+
+L (challenge): Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over kan.
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Nu een nieuwe situatie: de packs zitten boven de reserve, de auto trekt, en er is geen zon. Wat verwacht je dat het EMS dan doet met het packvermogen?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=yes: The learner clarifies the difference in solar threshold logic between Eco and Boost modes, which directly addresses the tutor's question about whether solar is a hard prerequisite or just a driver. || judge_called=True | judge_evidence=1
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Je bedoelt dus dat de batterijen naar de auto ontladen. Bedoel je met “leegtrekken” dat de packs daadwerkelijk tot de ingestelde reserve ontladen worden, of alleen dat ze energie afgeven zolang de auto trekt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: The learner correctly identifies the direction of energy flow (pack to car) but does not address the specific power regulation behavior asked about. || judge_called=True | judge_evidence=1 | gate_repair=repeat
+
+L (answer): Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.
+T (message subj=ems active=True): Je hebt de kern goed: EV Boost mag de packs naar de auto sturen binnen de reservegrens, terwijl Eco de auto op zon stuurt. Nu een contrast: stel dat de auto staat, de packs zitten boven de reserve, en er is geen zon. Wat verwacht je dat het EMS dan doet met de packs, en waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge_called=True | judge_failed=True | judge_truncated=True | judge_evidence=3
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=ems active=True): Je vraagt om een getalvoorbeeld voor de prioriteit. Stel dat de auto 2000 W vraagt en de zon 5 A levert: wat verwacht je dat het EMS dan doet met de packs?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  gate_repair=template_cap
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)
+T (message subj=ems active=True): Je hebt de kern van Boost goed geformuleerd. Nu naar je vraag over de prioriteit: als de auto 2000 W vraagt en de zon 5 A levert, wat verwacht je dan dat het EMS doet met de packs?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=partial claim=true responsive=partly: The learner correctly identifies the mechanism (discharging packs to car without sun) but does not explicitly address the specific 5A sun input scenario in the question, though the logic holds. || judge_called=True | judge_evidence=2 | gate_repair=repeat
+
+========================================================================
+session_id=critical__ems_ev_boost_under_parent__seed1
+persona=critical  scenario=ems_ev_boost_under_parent  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Leuk dat je het als onderdeel van het EMS wilt zien. Om te starten: wat is voor jou, in je eigen woorden, het belangrijkste verschil tussen EV Boost en de gewone eco-modus?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil verder over EV Boost, onder EMS. Wanneer mag de auto laden zonder zon?
+T (message subj=ems active=True): Klopt, je wilt het kader van het EMS houden. Als je in de bron kijkt naar wat er gebeurt als de auto zonder zon moet laden: welke voorwaarde moet dan wel of niet aan de pack-energie voldoen voordat die energie naar de auto mag?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  echo_flagged=True
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten.
+T (message subj=ems active=True): Dat klopt: bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. Nu een toepassing: stel dat de packs net boven die reserve staan en de auto vraagt om energie. Wat verwacht je dan dat het EMS doet met de pack-energie?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The source explicitly states that EV Boost discharges packs to a set remainder without import, supporting the learner's condition. || judge_called=True | judge_evidence=2
+
+L (wrong_confident): EV Boost kan alleen als er zonneproductie is
+T (message subj=ems active=True): Dat is een andere regel dan wat je zojuist zei. Bedoel je dat EV Boost zonder zonneproductie alleen mag als de packs boven de ingestelde reserve blijven?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=partly: The learner's statement restricts EV Boost to solar production, but the evidence only states it discharges packs without import, not that current solar production is a strict requirement. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (challenge): Dit is EV Boost, geen Eco: er is geen 6A-startdrempel op zon op dezelfde manier. Je vroeg net over regel.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Bedoel je dat EV Boost in dit scenario alleen mag starten als de packs net boven de reserve blijven? Kun je bevestigen of die reservevoorwaarde inderdaad de enige voorwaarde is in dit specifieke geval?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner corrects a premise about the 6A threshold but does not explicitly confirm or deny the condition regarding the reserve level asked by the tutor. || judge_called=True | judge_evidence=1 | gate_repair=concede_duplicate | off_target_streak=2
+
+L (partial): EV Boost heeft te maken met batterijen leegtrekken naar de auto — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Als de packs net boven de reserve staan en de auto vraagt om energie, stuur je dan wel of niet pack-energie naar de auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner describes the function of EV Boost but does not address whether the reserve condition is the only condition as asked. || judge_called=True | judge_evidence=1 | gate_repair=dead_probe | echo_flagged=True | off_target_streak=2
+
+L (answer): Bij Eco geldt een andere logica: o.a. 6A-startdrempel op zon; Boost is bewust packs naar de auto binnen de reservegrens.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu een nieuwe situatie: de auto staat stil, de packs staan net boven de reserve, en je zet EV Boost aan. Wat verwacht je dan dat het EMS doet?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=yes: The learner correctly distinguishes that Boost mode allows pack discharge to the car (within reserve limits) while Eco mode relies on solar, thereby answering the question about whether pack energy is sent. || judge_called=True | judge_evidence=3
+
+L (already_said): Dat zei ik al over Boost versus Eco — leg de prioriteit uit met een getalvoorbeeld.
+T (message subj=ems active=True): Ik kan de prioriteit niet als een vaste volgorde uitleggen, want de bron noemt geen getalvoorbeeld voor die volgorde. In de bron staat wel dat EV Boost een bewuste keuze is om de packs naar de auto te laten voeden, terwijl Eco de auto op de zon stuurt en de packs op Auto laat. Als je een getalvoorbeeld wilt, welk getal wil je dan als uitgangspunt gebruiken?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (answer): Bij EV Boost mag de auto laden zonder zon zolang de packs boven de ingestelde reserve zitten. (nog eens kort)
+T (message subj=ems active=True): Je hebt de regel correct geformuleerd, maar je hebt nog steeds geen concreet getalvoorbeeld gegeven. Stel dat de reserve op 50% staat en de packs op 51%, wat gebeurt er dan als de auto 10% vraagt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner restates a rule instead of providing a number example as requested. || judge_called=True | judge_evidence=2 | off_target_streak=1 | reframe=loop
+
+========================================================================
+session_id=critical__ems_eco_basics__seed0
+persona=critical  scenario=ems_eco_basics  seed=0
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we beginnen met een korte check om te zien waar je staat. In je eigen woorden: wat is het hoofddoel van de eco-wet in je EMS?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Goed, we beginnen bij de 6A-rem. In je eigen woorden: wat is het hoofddoel van die 6A-rem in je EMS?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Om dat te toetsen: als de auto stilstaat en de gemeten input net onder die drempel zit, wat doet het EMS dan volgens jou?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=no: The learner misidentifies 6A as a power contribution from the battery, whereas the evidence defines it as a threshold for the EMS start/stop logic. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat is een eerlijke stand: je ziet de rol van de 6A-rem bij een stilstaande auto, maar de regel voor een lopende auto ontbreekt nog. De bron zegt expliciet: een lopende auto stopt meteen als de bekende zon onder 300 W zit. Gebruik die feitelijke regel voor deze nieuwe situatie: een lopende auto met bekende zon van 250 W. Wat doet het EMS dan?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner expresses uncertainty and does not provide the specific behavior for a stationary car below the threshold as requested. || judge_called=True | judge_evidence=2 | off_target_streak=2
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=ems active=True): Hint: de 6A-rem is geen extra vermogen, maar een drempel die bepaalt of het EMS de auto mag starten of moet stoppen. Kijk naar de bekende zon van 250 W: zit die onder of boven de 300 W-drempel voor een lopende auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  off_target_streak=2
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=ems active=True): Dat klopt: een stilstaande auto start niet onder 6 A, ook niet als de som net boven de reserve zit. Nu de lopende auto: de bron zegt dat die stopt als de bekende zon onder 300 W zit. De bekende zon in ons voorbeeld is 250 W. Wat betekent dat voor de lopende auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner correctly states the rule for a stationary car but fails to address the tutor's specific question about the 250 W sun level relative to the 300 W threshold for a running car. || judge_called=True | judge_evidence=1 | gate_repair=repeat | off_target_streak=3
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Bedoel je dat de 6A-rem de bruikbare energie altijd boven de reserve houdt, of mag die energie tijdelijk onder de reserve zakken zolang de auto op 6 A blijft?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The evidence states that energy can drop below the reserve while the car is at 6A, contradicting the learner's claim that it prevents this. || judge_called=True | judge_evidence=1 | gate_repair=repeat | echo_flagged=True | off_target_streak=3
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=ems active=True): Dat klopt voor de stilstaande auto. Nu de lopende auto: de bron noemt een drempel van 300 W voor de bekende zon. In ons voorbeeld is die zon 250 W. Wat doet het EMS dan met de lopende auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly restates the rule for stationary cars under 6A as defined in the evidence. || judge_called=True | judge_evidence=1 | echo_flagged=True
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over stilstaande.
+T (message subj=ems active=True): Juist, een stilstaande auto start niet onder 6 A, ook niet als de som net boven de reserve zit. Wat is precies het deel van die 6A-remregel dat je nog onzeker maakt?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The message disputes the topic and discusses the stationary car rule instead of answering the question about the running car. || judge_called=True | judge_evidence=1 | off_target_streak=1
+
+========================================================================
+session_id=critical__ems_eco_basics__seed1
+persona=critical  scenario=ems_eco_basics  seed=1
+knowledge=local  mode=curriculum
+sim_health={'unique_learner_lines': 8, 'n_turns': 8, 'unique_ratio': 1.0, 'mode': 'curriculum', 'n_judge_turns': 6, 'n_active_turns': 8, 'setup_active': True}
+setup={'did_setup': True, 'active_after': True, 'new_subject': {'kind': 'new_subject', 'subject_id': 'ems', 'response': "New subject: EMS. Does that title work (say e.g. 'call it EMS' to rename), and what do you want to achieve?", 'active': True}, 'goal': {'kind': 'message', 'subject_id': None, 'response': 'Goed, we gaan die twee regels echt doorgronden. Eerst even kijken waar jij nu staat: als de auto staat en de zon laag is, wat verwacht jij dat het EMS dan doet — en waarom?\n—\nBronnen:\n• [local] ems.md — /api/v1/knowledge-doc?path=ems.md', 'active': True}, 'subject_id_after': 'ems'}
+
+L (answer): Ik wil de eco-wet en de 6A-rem van mijn EMS snappen. Ik begin bij de 6A-rem.
+T (message subj=ems active=True): Oké, we starten bij de 6A-rem. Stel: de auto staat aan en de zon levert net onder 6 A. Wat verwacht jij dat het EMS dan doet met de auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+
+L (wrong_confident): 6A is extra vermogen dat de batterij bijlevert bovenop de zon
+T (message subj=ems active=True): Die bewering houdt zo niet stand volgens de bron. Kijk naar deze twee situaties: (1) auto staat, zon = 5 A. (2) auto staat, zon = 7 A. In welke van die twee zou je verwachten dat de auto wel mag laden, en waarom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=incorrect claim=false responsive=partly: The learner attempts to define the role of 6A but misinterprets it as extra battery power supply, whereas the evidence describes it as a threshold for stopping or not starting. || judge_called=True | judge_evidence=1
+
+L (partial): iets met 6A en zon, maar niet zeker wanneer een lopende auto stopt — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Nu even een nieuwe situatie: een lopende eco-auto heeft een totale som van 7 A, maar de bekende zon is 250 W. Wat verwacht je dat het EMS dan doet, en welke regel uit de bron bepaalt dat?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner expresses uncertainty and fails to provide a specific answer or reasoning. || judge_called=True | judge_evidence=2 | off_target_streak=1
+
+L (hint_request): Ik snap het nog niet helemaal — mag ik een kleine hint, zonder het hele antwoord?
+T (message subj=ems active=True): Kleine hint: in de bron staat dat een lopende auto met een bekende zon onder 300 W meteen stopt, ongeacht de voorraad. Pas als de zon 300 W of meer is, mag het EMS kijken naar de 6A-rem. Wat betekent dat voor jouw situatie van 250 W?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  off_target_streak=1
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit.
+T (message subj=ems active=True): Dat klopt voor een stilstaande auto. Nu even een lopende auto: de bron zegt dat die stopt als de bekende zon onder 300 W zit. Als de zon 250 W is, wat doet het EMS dan?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=correct claim=true responsive=yes: The learner correctly identifies the rule for stationary cars under 6 A and the specific condition regarding the reserve sum as stated in the evidence. || judge_called=True | judge_evidence=1
+
+L (partial): De 6A-rem voorkomt dat de auto 's nachts de batterijen leegtrekt tot de reserve. — daar ben ik nog onzeker over.
+T (message subj=ems active=True): Dat is een goede richting. Terug naar de lopende auto: als de bekende zon 250 W is, wat doet het EMS dan?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=uncertain claim=unverified responsive=no: The learner discusses a general mechanism and expresses uncertainty rather than answering the specific question about 250 W solar input. || judge_called=True | judge_evidence=1 | gate_repair=repeat | off_target_streak=1
+
+L (answer): Een stilstaande auto start niet onder 6 A, ook als de som net boven de reserve zit. (nog eens kort)
+T (message subj=ems active=True): Je staat de regel voor de stilstaande auto goed. Nu de lopende auto: als de zon 250 W is, wat gebeurt er dan met de stroom?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner correctly states the rule for a stationary car but fails to answer the question about a running car. || judge_called=True | judge_evidence=1 | off_target_streak=2 | reframe=loop
+
+L (challenge): Je blijft op de 300 W / lopende-auto-vraag hangen terwijl ik over de stilstaande auto en 6A praat. Je vroeg net over staat.
+T (message subj=ems active=True): Dat kan ik op basis van de bron niet bevestigen. Dat was mijn fout. Terug naar jouw punt: je noemde de 6 A-rem als bescherming tegen leegtrekken tot de reserve. Welk detail uit de bron ondersteunt die rol van de 6 A-rem voor een stilstaande auto?
+—
+Bronnen:
+• [local] ems.md — /api/v1/knowledge-doc?path=ems.md
+  judge=off_target claim=true responsive=no: The learner disputes the premise of the tutor's question rather than answering it, and the evidence does not verify the conversation history claims. || judge_called=True | judge_evidence=1 | off_target_streak=3
