@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-gateway"
+version = "0.1.0"
+description = "HTTP front door, auth, and multi-agent registry"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
+  "requests>=2.31",
+  "pydantic>=2.0",
+  "rag-engine>=0.1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["gateway*", "agentkit*", "agents*"]
+
+[tool.setuptools]
+py-modules = ["auth", "debug_events"]

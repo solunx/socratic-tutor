@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-engine"
+version = "0.1.0"
+description = "Shared retrieval (knowledge) + claim verification (verify) for multi-agent use"
+readme = "README.md"
+requires-python = ">=3.11"
+# Core has no hard deps; NLI/rerank/PDF are extras.
+dependencies = [
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+nli = [
+  "torch>=2.1",
+  "transformers>=4.38",
+]
+rerank = [
+  "torch>=2.1",
+  "transformers>=4.38",
+]
+pdf = [
+  "docling>=2.0",
+  "pymupdf4llm>=0.0.17",
+  "pypdf>=4.0",
+]
+all = [
+  "rag-engine[nli,rerank,pdf]",
+]
+
+[project.scripts]
+knowledge-reindex = "knowledge.tools_reindex:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["knowledge*", "verify*"]
+
+[tool.setuptools]
+py-modules = ["llm_client"]

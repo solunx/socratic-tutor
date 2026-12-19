@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tutor-app"
+version = "0.1.0"
+description = "Socratic tutor agent (pedagogy, policy, sim) — one agent among many"
+requires-python = ">=3.11"
+dependencies = [
+  "rag-engine>=0.1.0",
+  "requests>=2.31",
+]
+
+[tool.setuptools]
+py-modules = [
+  "core",
+  "policy",
+  "tutor",
+  "llm",
+  "guards",
+  "metrics_lib",
+  "intent_phrases",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["tutor_adapters*", "sim*"]
