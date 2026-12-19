@@ -3,7 +3,7 @@
 Retrieval is generic: text files are split into chunks (see knowledge.chunking),
 ranked by keyword overlap with the query, and best chunks returned.
 
-Future file types (pdf, docx, xlsx) should convert to text, then use the same
+PDF is converted via knowledge.loaders (Docling → pymupdf → pypdf), then the same
 chunk + rank path — callers still only use knowledge.api.retrieve.
 """
 from __future__ import annotations
@@ -30,6 +30,9 @@ def docs_root() -> Path:
 
 
 def list_docs() -> list[Path]:
+    """List indexable docs (.md/.txt/.pdf). Optional: skip .md when sibling .pdf exists."""
+    from knowledge.loaders import prefer_pdf_over_md
+
     root = docs_root()
     if not root.is_dir():
         return []
@@ -37,23 +40,39 @@ def list_docs() -> list[Path]:
     for p in sorted(root.rglob("*")):
         if not p.is_file():
             continue
-        if p.suffix.lower() not in (".md", ".txt"):
+        suf = p.suffix.lower()
+        if suf not in (".md", ".txt", ".markdown", ".pdf"):
             continue
-        if p.name.upper() == "README.MD":
+        if p.name.upper() in ("README.MD", "README.TXT"):
             continue
         parts_lower = {x.lower() for x in p.relative_to(root).parts}
         if "archive" in parts_lower or "archives" in parts_lower:
             continue
         out.append(p)
+
+    if prefer_pdf_over_md():
+        stems_with_pdf = {p.stem for p in out if p.suffix.lower() == ".pdf"}
+        filtered: list[Path] = []
+        for p in out:
+            if p.suffix.lower() in (".md", ".markdown", ".txt") and p.stem in stems_with_pdf:
+                logger.info("list_docs: prefer PDF, skip text sibling %s", p.name)
+                continue
+            filtered.append(p)
+        out = filtered
     return out
 
 
 def _read(path: Path) -> str:
+    """Load path via knowledge.loaders (text or PDF cascade)."""
     try:
-        return path.read_text(encoding="utf-8", errors="replace")
+        from knowledge.loaders import load_document
+        return load_document(path)
     except Exception:
         logger.exception("read failed %s", path)
-        return ""
+        try:
+            return path.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            return ""
 
 
 def load_all() -> list[dict[str, Any]]:
@@ -74,6 +93,7 @@ def load_all() -> list[dict[str, Any]]:
             "title": title,
             "text": text,
             "source": f"local:{rel}",
+            "format": p.suffix.lower().lstrip(".") or "txt",
         })
     return items
 
@@ -116,16 +136,30 @@ def search_local(
     focus_tokens: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """
-    Keyword overlap ranking over chunks (not document prefixes).
+    Sparse first-stage retrieval over local docs.
 
-    Snippet text is query-centered when clipped so decisive sentences
-    near the end of a chunk are not dropped.
+    Prefer persistent FTS5/BM25 (``knowledge.sparse_store``) when the index
+    exists — Neon checklist #8. Fall back to in-process chunk scan otherwise
+    (tests, first boot before reindex).
 
-    ``focus_tokens`` (optional): when the learner is in a named focus/mode,
-    chunks that never mention those tokens are strongly demoted so an
-    intro section about a *different* regime cannot outrank the focus section
-    just because it shares generic words with the claim.
+    ``focus_tokens`` still applied on the fallback path; FTS path uses path_boosts
+    only (focus demotion remains available via hybrid / rerank).
     """
+    # --- persistent store (generic, multi-agent) ---
+    try:
+        from knowledge import sparse_store as _ss
+        if _ss.enabled() and _ss.index_ready():
+            hits = _ss.search(
+                query,
+                limit=limit,
+                snippet_chars=snippet_chars,
+                path_boosts=path_boosts,
+            )
+            if hits:
+                return hits[:limit]
+    except Exception:
+        logger.exception("search_local: sparse_store failed; falling back")
+
     qtok = _tokens(query)
     if not qtok:
         return []
@@ -146,26 +180,45 @@ def search_local(
         chunks = split_into_chunks(body)
         if not chunks:
             continue
+        # Optional Anthropic-style contextual prefixes for retrieval ranking.
+        # Citations still use original chunk text (see snippet below).
+        try:
+            from knowledge.contextual import enrich_chunks, enabled as _ctx_on
+            if _ctx_on():
+                # Query path: cache only — never call Ollama mid-search.
+                chunks = enrich_chunks(
+                    body,
+                    chunks,
+                    doc_id=str(doc.get("id") or ""),
+                    allow_llm=False,
+                )
+        except Exception:
+            logger.exception("knowledge.local_docs: contextual enrich skipped")
 
         for ch in chunks:
-            ctext = ch["text"]
-            ctok = _tokens(ctext)
+            ctext = ch["text"]  # original — for display / focus / citations
+            itext = (ch.get("index_text") or ctext)  # enriched — for ranking
+            ctok = _tokens(itext)
             if not ctok:
                 continue
-            clow = ctext.lower()
+            clow = itext.lower()
             overlap = len(qtok & ctok)
-            if overlap == 0 and path_bonus <= 0 and not focus:
-                continue
-            if overlap == 0 and path_bonus <= 0 and focus and not _chunk_has_focus(ctext, ch.get("heading") or "", focus):
+            head = ch.get("heading") or ""
+            # Path-boost alone must not admit a zero-overlap chunk (audit):
+            # need lexical overlap and/or focus mention in the chunk itself.
+            has_focus = bool(focus and _chunk_has_focus(ctext, head, focus))
+            if overlap == 0 and not has_focus:
                 continue
             title_hit = len(qtok & title_tok) * 0.5
-            head = ch.get("heading") or ""
             head_tok = _tokens(head)
             head_hit = len(qtok & head_tok) * 1.25
             density = overlap / max(1, len(ctok)) ** 0.5
-            score = float(overlap) + title_hit + head_hit + density + path_bonus
+            # Path bonus only reinforces real content hits — never sole signal
+            score = float(overlap) + title_hit + head_hit + density
+            if overlap > 0 or has_focus:
+                score += path_bonus
 
-            # Phrase / significant-term hits inside chunk body (generic)
+            # Phrase / significant-term hits inside index text (generic)
             sig_hits = sum(1 for t in q_sig if t in clow)
             score += sig_hits * 1.5
             # Heading that shares a significant query term is a strong signal
@@ -186,6 +239,10 @@ def search_local(
             score += structural_rank_bonus(ctext, query)
 
             excerpt = excerpt_for_query(ctext, query, max_chars=snippet_chars)
+            # Stable id shared with dense index: {doc_id}:{chunk_index}
+            doc_id = doc.get("id") or doc.get("source") or "doc"
+            chunk_index = ch.get("index", 0)
+            chunk_id = f"{doc_id}:{int(chunk_index)}"
             scored.append((score, {
                 "source": doc["source"],
                 "title": doc["title"],
@@ -195,6 +252,9 @@ def search_local(
                 "score": round(score, 3),
                 "heading": head or None,
                 "path": doc.get("id"),
+                "chunk_id": chunk_id,
+                "parent_id": ch.get("parent_id"),
+                "parent_text": ch.get("parent_text"),
                 "focus_hit": bool(focus and _chunk_has_focus(ctext, head, focus)),
             }))
 
@@ -220,6 +280,11 @@ def search_local(
             if key in seen_txt:
                 continue
             seen_txt.add(key)
+            try:
+                from knowledge.chunking import apply_parent_expand
+                item = apply_parent_expand(item)
+            except Exception:
+                pass
             out.append(item)
 
     # When focus is active: prefer focus-hitting non-diagram chunks first

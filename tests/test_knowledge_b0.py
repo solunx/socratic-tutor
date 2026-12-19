@@ -39,9 +39,22 @@ def test_evidence_offline_wiki_still_returns_local(monkeypatch):
 
 
 def test_evidence_nothing_at_all(monkeypatch):
+    """Both sparse and dense empty → not_found (hybrid must not invent hits)."""
     monkeypatch.setattr(V.wiki, "search_hits", lambda *a, **k: [])
     monkeypatch.setattr(V.wiki, "fetch_extract", lambda *a, **k: None)
     monkeypatch.setattr(V.local_docs, "search_local", lambda *a, **k: [])
+    # Dense nearest-neighbor would still return *something* from a real index;
+    # for a true empty pack both stages must be empty.
+    monkeypatch.setattr(
+        "knowledge.dense.search_index",
+        lambda *a, **k: [],
+        raising=False,
+    )
+    monkeypatch.setattr(
+        "knowledge.dense.enabled",
+        lambda: False,
+        raising=False,
+    )
     pack = V.evidence_for("xyzzy-nonexistent-topic-42")
     assert pack["status"] == "not_found"
     assert pack["snippets"] == []
@@ -110,6 +123,8 @@ def test_split_into_chunks_finds_later_section():
 
 def test_search_local_returns_late_chunk_not_only_prefix(tmp_path, monkeypatch):
     """Query about a late section must not return only the document head."""
+    # Use in-process scan: persistent FTS would hit the real corpus, not fake_load.
+    monkeypatch.setenv("KNOWLEDGE_SPARSE_STORE", "0")
     long_doc = tmp_path / "long_manual.md"
     head = "# Manual\n\n" + ("Alpha topic about batteries and solar eco mode. " * 50)
     tail = (
@@ -195,7 +210,9 @@ def test_query_for_turn_prefers_learner_and_skips_bulky_gap():
     assert q.index("EV Boost") < q.index("ems") if "ems" in q else True
 
 
-def test_structural_rank_prefers_prose_over_mermaid():
+def test_structural_rank_prefers_prose_over_mermaid(monkeypatch):
+    # Feature is opt-in (Neon: default OFF to avoid doc-bias)
+    monkeypatch.setenv("KNOWLEDGE_STRUCTURAL_BONUS", "1")
     from knowledge.chunking import structural_rank_bonus
     prose = (
         "Mode Alpha without external feed discharges the packs down to the "
@@ -216,6 +233,8 @@ xychart-beta
 def test_search_prefers_definition_over_diagram_chunk(tmp_path, monkeypatch):
     """Synthetic doc: definition + mermaid; query must surface the definition."""
     import knowledge.local_docs as ld
+    # Scan tmp docs only — do not query the machine-wide FTS index.
+    monkeypatch.setenv("KNOWLEDGE_SPARSE_STORE", "0")
     root = tmp_path / "docs"
     root.mkdir()
     body = """# Gadget mode

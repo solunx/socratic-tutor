@@ -162,3 +162,31 @@ def test_snippets_for_verify_uses_verify_path():
     }
     out = snippets_for_verify(pack, max_n=2)
     assert out and "Boost keep" in out[0]["text"]
+
+
+def test_relative_decay_drops_weak_second():
+    from knowledge.turn_evidence import select_verify_snippets
+    snips = [
+        {"text": "Boost packs discharge to car without solar import", "rerank_score": 0.92},
+        {"text": "Eco intro solar 6A threshold unrelated noise", "rerank_score": 0.30},
+        {"text": "Boost packs keep energy above reserve without solar", "rerank_score": 0.88},
+    ]
+    out = select_verify_snippets(
+        snips, claim="boost packs", max_n=3, score_ratio=0.80, require_focus_if_any=False
+    )
+    texts = " ".join(s["text"] for s in out)
+    assert "Boost packs discharge" in texts
+    assert "Boost packs keep" in texts
+    assert "Eco intro" not in texts
+
+
+def test_relative_decay_keeps_close_scores():
+    from knowledge.turn_evidence import select_verify_snippets
+    snips = [
+        {"text": "rule A main condition", "rerank_score": 0.90},
+        {"text": "rule A exception clause", "rerank_score": 0.85},
+    ]
+    out = select_verify_snippets(
+        snips, claim="rule condition exception", max_n=3, score_ratio=0.80, require_focus_if_any=False
+    )
+    assert len(out) == 2

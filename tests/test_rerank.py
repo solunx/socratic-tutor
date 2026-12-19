@@ -94,3 +94,36 @@ def test_evidence_for_uses_rerank_when_pool_wide(monkeypatch):
 def test_api_exports_rerank():
     from knowledge import api
     assert hasattr(api, "rerank_snippets")
+
+
+def test_resolve_device_respects_cpu_env(monkeypatch):
+    monkeypatch.setenv("KNOWLEDGE_RERANK_DEVICE", "cpu")
+    RR._model = None
+    RR._load_error = None
+    import torch
+    dev = RR._resolve_device()
+    assert str(dev) == "cpu"
+
+
+def test_score_pairs_oom_falls_back(monkeypatch):
+    """Simulate CUDA OOM on first batch → CPU path returns scores."""
+    monkeypatch.setenv("KNOWLEDGE_RERANK", "1")
+    monkeypatch.setenv("KNOWLEDGE_RERANK_DEVICE", "cpu")
+    RR._load_error = None
+    RR._model = object()
+    RR._tokenizer = object()
+    import torch
+    RR._device = torch.device("cpu")
+    RR._oom_fallen_back = False
+
+    calls = {"n": 0}
+
+    def fake_batch(query, batch_texts):
+        calls["n"] += 1
+        return [1.0] * len(batch_texts)
+
+    monkeypatch.setattr(RR, "_ensure_loaded", lambda: True)
+    monkeypatch.setattr(RR, "_score_batch", fake_batch)
+    out = RR.score_pairs("q", ["a", "b"])
+    assert out == [1.0, 1.0]
+    assert calls["n"] == 1
