@@ -2,8 +2,9 @@
 """
 Multi-agent gateway for local agents (private network only).
 
-Currently registered: agent=tutor
-Future: research, roast, inquiry, hermes — same /v1/turn contract.
+Agents via AgentRegistry (agentkit). Built-in: tutor.
+Shared services: POST /api/v1/knowledge/retrieve, POST /api/v1/verify/claim
+Future agents: research, hermes, … — same /v1/turn contract.
 
 Run from the project root (venv activated):
   python -m uvicorn gateway.app:app --host 0.0.0.0 --port <PORT>
@@ -34,6 +35,24 @@ import core  # noqa: E402
 import tutor as T  # noqa: E402
 # Multi-user: never fall back to DEFAULT_USER_ID="george" on missing user_id
 T.STRICT_USERS = True
+T.STRICT_USERS = True
+
+# AgentRegistry: register built-in agents (tutor) — no more hard-coded id lists
+try:
+    from agentkit.tutor_agent import register_tutor
+    register_tutor()
+except Exception as _reg_err:
+    print("[gateway] agent registry init failed:", _reg_err)
+
+
+def _require_agent(agent_id: str):
+    """Resolve agent via registry; 400 if unknown."""
+    from agentkit.agent_registry import get_registry
+    try:
+        return get_registry().require(agent_id or "tutor")
+    except KeyError as e:
+        raise HTTPException(400, str(e)) from e
+
 try:
     import debug_events  # noqa: E402
 except Exception as _e:
@@ -786,25 +805,132 @@ def knowledge_doc(request: Request, path: str = ""):
 
 @app.get("/api/health")
 def health():
+    try:
+        from agentkit.agent_registry import get_registry
+        agents = get_registry().list_ids()
+    except Exception:
+        agents = ["tutor"]
     return {
         "ok": True,
-        "agents": ["tutor"],
+        "agents": agents,
         "model": T.MODEL_NAME,
         "stream": True,
         "default_session": DEFAULT_SESSION,
     }
 
 
+@app.get("/api/agents")
+def list_agents():
+    """Public agent catalog (AgentRegistry)."""
+    from agentkit.agent_registry import get_registry
+    return {"ok": True, "agents": get_registry().public_list()}
+
+
+@app.post("/api/v1/retrieve")
+async def api_retrieve(request: Request):
+    """
+    Shared knowledge retrieve — agent-agnostic.
+
+    Body JSON: { "query": str, "limit": int? }
+    Returns knowledge pack (status + snippets). No tutor session required.
+    """
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    query = str((body or {}).get("query") or "").strip()
+    limit = int((body or {}).get("limit") or 8)
+    limit = max(1, min(limit, 32))
+    if not query:
+        return {"ok": False, "error": "query required", "status": "not_found", "snippets": []}
+    try:
+        from knowledge.api import retrieve
+    except Exception:
+        from knowledge.verify import evidence_for as retrieve  # fallback name
+    try:
+        try:
+            pack = retrieve(query, max_snippets=limit)
+        except TypeError:
+            try:
+                pack = retrieve(query, limit=limit)
+            except TypeError:
+                pack = retrieve(query)
+        if not isinstance(pack, dict):
+            pack = {"status": "not_found", "snippets": [], "raw": str(pack)}
+        pack.setdefault("ok", True)
+        return pack
+    except Exception as e:
+        return {"ok": False, "error": str(e), "status": "not_found", "snippets": []}
+
+
+@app.post("/api/v1/verify")
+async def api_verify(request: Request):
+    """
+    Shared claim verify — agent-agnostic.
+
+    Body JSON: {
+      "claim": str,
+      "evidence": [str | {text: str}, ...]  # optional; if omitted, retrieve first
+      "query": str?  # used when evidence omitted
+    }
+    """
+    try:
+        body = await request.json()
+    except Exception:
+        body = {}
+    claim = str((body or {}).get("claim") or "").strip()
+    if not claim:
+        return {"ok": False, "error": "claim required"}
+    evidence = (body or {}).get("evidence")
+    if not evidence:
+        q = str((body or {}).get("query") or claim).strip()
+        try:
+            from knowledge.verify import evidence_for
+            pack = evidence_for(q)
+            evidence = pack.get("snippets") or []
+            pack_status = pack.get("status")
+        except Exception as e:
+            return {"ok": False, "error": f"retrieve failed: {e}"}
+    else:
+        pack_status = None
+    try:
+        from verify.api import check_claim
+        result = check_claim(claim, evidence)
+        payload = result.to_dict() if hasattr(result, "to_dict") else (
+            result.__dict__ if hasattr(result, "__dict__") else dict(result)
+        )
+        payload["ok"] = True
+        if pack_status is not None:
+            payload["evidence_status"] = pack_status
+        return payload
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+
+
+# --- Neon path aliases (stable multi-agent service surface) ---
+@app.post("/api/v1/knowledge/retrieve")
+async def api_knowledge_retrieve(request: Request):
+    """Alias of /api/v1/retrieve — shared RAG pack for any agent."""
+    return await api_retrieve(request)
+
+
+@app.post("/api/v1/verify/claim")
+async def api_verify_claim(request: Request):
+    """Alias of /api/v1/verify — shared claim check for any agent."""
+    return await api_verify(request)
+
+
 @app.get("/api/bootstrap")
 def bootstrap(request: Request, agent: str = "tutor"):
-    if agent != "tutor":
-        raise HTTPException(400, f"Unknown agent: {agent}")
+    _require_agent(agent)
     uid = _current_user(request)
     if not uid:
         return {
             "ok": False,
             "auth_required": True,
-            "agents": ["tutor"],
+            "agents": __import__("agentkit.agent_registry", fromlist=["get_registry"]).get_registry().list_ids(),
             "model": getattr(T, "MODEL_NAME", ""),
         }
     base = core.bootstrap(user_id=uid)
@@ -839,8 +965,7 @@ def bootstrap(request: Request, agent: str = "tutor"):
 
 @app.get("/api/subjects")
 def subjects(request: Request, agent: str = "tutor"):
-    if agent != "tutor":
-        raise HTTPException(400, f"Unknown agent: {agent}")
+    _require_agent(agent)
     uid = _require_user(request)
     state = T.load_state(user_id=uid)
     return {"ok": True, "subjects": core.subjects_payload(state), "user_id": uid}
@@ -848,8 +973,7 @@ def subjects(request: Request, agent: str = "tutor"):
 
 @app.get("/api/state")
 def state_summary(request: Request, agent: str = "tutor"):
-    if agent != "tutor":
-        raise HTTPException(400, f"Unknown agent: {agent}")
+    _require_agent(agent)
     uid = _require_user(request)
     state = T.load_state(user_id=uid)
     return {"ok": True, "summary": core.state_summary(state), "user_id": uid}
@@ -857,8 +981,7 @@ def state_summary(request: Request, agent: str = "tutor"):
 
 @app.get("/api/thread/{thread_id}")
 def get_thread(request: Request, thread_id: str, agent: str = "tutor"):
-    if agent != "tutor":
-        raise HTTPException(400, f"Unknown agent: {agent}")
+    _require_agent(agent)
     uid = _require_user(request)
     store = _load_store(uid)
     tid = thread_id or LOBBY
@@ -879,8 +1002,7 @@ def get_thread(request: Request, thread_id: str, agent: str = "tutor"):
 
 @app.post("/api/v1/turn", response_model=TurnResponse)
 def turn(request: Request, req: TurnRequest):
-    if req.agent != "tutor":
-        raise HTTPException(400, f"Agent '{req.agent}' not registered. Available: tutor")
+    _require_agent(req.agent)
     sid = _require_user(request)
     lock = T.acquire_user_lock(sid)
     with lock:
@@ -970,8 +1092,7 @@ def _turn_locked(request: Request, req: TurnRequest, sid: str):
 @app.post("/api/v1/turn/stream")
 def turn_stream(request: Request, req: TurnRequest):
     """SSE: type=start | token | done. Tokens arrive live while the model generates."""
-    if req.agent != "tutor":
-        raise HTTPException(400, f"Agent '{req.agent}' not registered.")
+    _require_agent(req.agent)
 
     sid = _require_user(request)
     message = (req.message or "").strip()
