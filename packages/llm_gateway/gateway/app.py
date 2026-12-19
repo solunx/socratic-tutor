@@ -26,7 +26,7 @@ from fastapi.responses import FileResponse, StreamingResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]  # packages/llm_gateway/gateway -> repo root
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
