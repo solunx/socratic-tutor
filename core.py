@@ -139,6 +139,152 @@ def _classify_turn(state, conversation, message):
     return {"intent": act["turn_intent"], "correctness": act["turn_correctness"]}
 
 
+def _analyze_turn(state, conversation, message, evidence=None):
+    """Neon #10: one structured call → intent + judge fields. Returns judge dict or None.
+
+    On failure returns None so caller can fall back to classify+judge.
+    """
+    try:
+        from tutor_adapters.analyze import (
+            merged_analyze_enabled,
+            build_analyze_messages,
+            parse_analyze_payload,
+        )
+    except Exception:
+        return None
+    if not merged_analyze_enabled():
+        return None
+    act = state.get("active_session") or {}
+    if not act.get("active") or not (message or "").strip():
+        return None
+    ev_block = ""
+    if isinstance(evidence, dict):
+        snips = evidence.get("snippets") or []
+        parts = []
+        for s in snips[:4]:
+            if isinstance(s, dict):
+                parts.append(str(s.get("text") or "")[:300])
+            else:
+                parts.append(str(s)[:300])
+        ev_block = "\n---\n".join(p for p in parts if p.strip())
+    msgs = build_analyze_messages(
+        learner_text=message,
+        tutor_last=_last_tutor_text(conversation),
+        evidence_block=ev_block,
+    )
+    try:
+        # Prefer analyze profile; fall back to judge profile if missing
+        try:
+            d = llm_call("analyze", msgs, think=False, max_tokens=350).parsed or {}
+        except Exception:
+            d = llm_call("judge", msgs, think=False, max_tokens=350).parsed or {}
+    except Exception:
+        logger.exception("merged analyze call failed")
+        return None
+    parsed = parse_analyze_payload(d if isinstance(d, dict) else None)
+    if not parsed:
+        return None
+    act["turn_intent"] = parsed["intent"]
+    act["turn_correctness"] = parsed["correctness"]
+    # Build judge dict in the same shape as _judge_turn (NLI applied below)
+    d_judge = {
+        "verdict": parsed["verdict"],
+        "claim": parsed["claim"],
+        "responsive": parsed["responsive"],
+        "reason": parsed["reason"],
+        "analysis": parsed["analysis"],
+        "support": parsed["support"],
+        "missing": parsed["missing"],
+        "claims": parsed.get("claims"),
+    }
+    # Reuse NLI post-check path via a thin internal call
+    return _finalize_judge_from_dict(state, conversation, message, d_judge, evidence)
+
+
+def _finalize_judge_from_dict(state, conversation, text, d, evidence=None):
+    """Shared post-processing for judge dict (NLI, streak, store on act)."""
+    act = state.get("active_session") or {}
+    if not isinstance(d, dict):
+        return None
+    ev = evidence if isinstance(evidence, dict) else None
+    # support verified / downgrade heuristics mirror _judge_turn lightly
+    sv = bool(d.get("support"))
+    downgraded = False
+    nli_info = None
+    if NLI_POSTCHECK and ev and (text or "").strip():
+        try:
+            # Tutor question scopes evidence-bag (avoid cross-mode false rejects)
+            qctx = None
+            try:
+                last = _last_tutor_text(conversation)
+                qctx = (G.final_question(last) or (last or ""))[-400:]
+            except Exception:
+                qctx = None
+            nli_info = _nli_postcheck(text, ev, d, context=qctx)
+            if nli_info and nli_info.get("applied"):
+                d = dict(d)
+                d["claim"] = nli_info["claim"]
+                downgraded = downgraded or bool(nli_info.get("downgraded"))
+        except Exception:
+            logger.exception("nli postcheck in analyze path failed")
+    # After NLI/bag may have changed claim: ALWAYS re-derive verdict from
+    # (claim, responsive). Preferring the pre-NLI analyze verdict left
+    # claim=false + verdict=partial (mild) — false approvals / soft confront.
+    v = _derive_verdict(d)
+    if v is None or v not in _JUDGE_VERDICTS:
+        v = d.get("verdict") if d.get("verdict") in _JUDGE_VERDICTS else None
+    if v is None or v not in _JUDGE_VERDICTS:
+        return None
+    miss = d.get("missing")
+    atomic = d.get("claims") if isinstance(d.get("claims"), list) else None
+    # Counter-evidence quote for CONFRONT (generic): bag quote > NLI best premise > support
+    counter_quote = None
+    if isinstance(nli_info, dict):
+        bag = (nli_info.get("detail") or {}).get("evidence_bag") if isinstance(nli_info.get("detail"), dict) else None
+        if not isinstance(bag, dict):
+            bag = nli_info.get("evidence_bag") if isinstance(nli_info.get("evidence_bag"), dict) else None
+        if isinstance(bag, dict) and bag.get("quote"):
+            counter_quote = str(bag.get("quote") or "").strip()[:240] or None
+        if not counter_quote and nli_info.get("best_premise"):
+            counter_quote = str(nli_info.get("best_premise") or "").strip()[:240] or None
+    if not counter_quote and d.get("support"):
+        counter_quote = str(d.get("support") or "").strip()[:240] or None
+    act["judge"] = {
+        "verdict": v,
+        "claim": (str(d.get("claim") or "").strip().lower() or None),
+        "responsive": (str(d.get("responsive") or "").strip().lower() or None),
+        "reason": str(d.get("reason") or "")[:240],
+        "analysis": str(d.get("analysis") or "")[:400],
+        "support": (str(d.get("support"))[:240] if d.get("support") else None),
+        "support_verified": sv,
+        "downgraded": downgraded,
+        "missing": (str(miss)[:240] if miss and str(miss).lower() not in ("null", "none") else None),
+        "claims": (
+            [
+                {
+                    "text": str(c.get("text") or "")[:160],
+                    "label": str(c.get("label") or "").strip().lower(),
+                    "support": (str(c.get("support"))[:160] if c.get("support") else None),
+                }
+                for c in (atomic or [])
+                if isinstance(c, dict)
+            ][:4]
+            or None
+        ),
+        "nli": nli_info,
+        "counter_quote": counter_quote,
+        "merged_analyze": True,
+    }
+    if act.get("turn_intent") == "answer":
+        r = act["judge"]["responsive"]
+        if r == "no":
+            act["off_target_streak"] = int(act.get("off_target_streak") or 0) + 1
+        elif r in ("yes", "partly"):
+            act["off_target_streak"] = 0
+    return act["judge"]
+
+
+
 _REFRAME_SYSTEM = (
     "You are a tutor in a learning chat. The learner is frustrated (repetition, level or pace). Reply in "
     "the SAME LANGUAGE as the learner's message. Do NOT ask a quiz question about the topic. In at most 4 "
@@ -162,38 +308,52 @@ _DIMS = ("knowledge", "retrieval", "application", "explanation", "transfer")
 # Judge: an impartial correctness check that runs BEFORE the tutor writes its reply.
 # ======================================================================================
 _JUDGE_RULES = (
-    "You are an impartial judge in a tutoring chat. Any language. Judge TWO separate things about the learner's message. "
-    "(1) claim: is what the learner STATES true? Decide ONLY from the SETUP and the SOURCE EVIDENCE; if they do not let you "
-    "decide, answer unverified. Do not use general knowledge. For claim=true or claim=false you MUST quote the decisive "
-    "words VERBATIM from the SETUP or the SOURCE EVIDENCE in `support`; if you cannot quote them, the claim is unverified. "
-    "NLI MAPPING (do this first in analysis): decide entailment / contradiction / neutral between EVIDENCE and the "
-    "learner's SUBSTANCE, then map: entailment→claim=true, contradiction→claim=false, neutral→claim=unverified. "
-    "ASYMMETRY: claim=false is reserved for a real contradiction under the same scope (negation of the same relation, "
-    "a different threshold, a different mode/regime, or an incompatible condition). If you are unsure whether the "
-    "evidence contradicts or only rephrases, choose claim=unverified — never claim=false on doubt. "
-    "PARAPHRASE IS NOT CONTRADICTION (generic): the same relation with different everyday words or a different "
-    "perspective is entailment or neutral, never contradiction. Examples of the SAME relation: "
-    "'A supplies B' ≈ 'B draws from A' ≈ 'energy/flow goes from A to B'; "
-    "'X continues while above limit L' ≈ 'X is allowed until L is reached'. "
-    "Different surface verbs that describe one physical or logical path must NOT force claim=false. "
-    "SCOPE DISCIPLINE (generic): evidence often covers several regimes, modes, variants or named subsystems. A quote "
-    "about regime A never proves or disproves a claim about regime B. The support quote must be about the SAME subject "
-    "the learner named (same mode, component, or rule). If the only available quote is about a different subject, "
-    "claim=unverified — do NOT mark claim=true by analogy. Absence of a contradiction is not proof that the claim is true. "
-    "(2) responsive: does the message answer the tutor's question: yes, partly or no. "
+    "You are an impartial judge in a tutoring chat. Any language. "
+    "Decide ONLY from the SETUP and the SOURCE EVIDENCE. Do not use general knowledge. "
+    "World knowledge that is true in general does NOT count as support. "
+    "\n"
+    "STEP 1 — ATOMIC CLAIMS (claim-split): "
+    "Split the learner's message into 1 to 3 atomic factual claims (short self-contained statements). "
+    "Skip hedges, questions, and 'I don't know'. "
+    "If the message is already one atomic claim, use a single-item list. "
+    "\n"
+    "STEP 2 — VERIFY EACH CLAIM against SETUP + SOURCE EVIDENCE: "
+    "For every atomic claim choose one label: "
+    "supported | not_supported | contradicts. "
+    "supported = the evidence STATES or DIRECTLY IMPLIES the claim. "
+    "PARAPHRASE COUNTS: different everyday words, a different perspective, or a rewording of the same relation "
+    "is supported (examples of the SAME relation: 'A supplies B' ≈ 'B draws from A' ≈ 'flow/energy goes from A to B'; "
+    "'X continues while above limit L' ≈ 'X is allowed until L is reached'). "
+    "Surface verbs that describe one physical or logical path must NOT force contradicts. "
+    "contradicts = the evidence negates the same relation under the same scope "
+    "(negation, incompatible threshold, different mode/regime, or incompatible condition). "
+    "not_supported = neither. "
+    "ASYMMETRY: when unsure between contradicts and not_supported, choose not_supported — never contradicts on doubt. "
+    "SCOPE: a quote about regime/mode A never supports or contradicts a claim about regime/mode B. "
+    "Absence of a contradiction is not proof that a claim is supported. "
+    "For supported or contradicts you MUST put a VERBATIM excerpt from SETUP or SOURCE EVIDENCE in that claim's support field; "
+    "if you cannot quote, the label is not_supported. "
+    "\n"
+    "STEP 3 — AGGREGATE claim: "
+    "If any atomic claim is contradicts → claim=false. "
+    "Else if at least one is supported and none contradicts → claim=true. "
+    "Else → claim=unverified. "
+    "Also fill top-level support with the decisive verbatim quote (or null). "
+    "\n"
+    "STEP 4 — responsive: does the message answer the tutor's question: yes, partly or no. "
     "A true statement that does not answer the question is claim=true with responsive=no: it is NOT false. "
     "If the learner is disputing something the tutor said, judge whether the learner's point is right. "
     "The tutor's key may be wrong: never defer to it. Solve the tutor's question yourself from the SETUP and the SOURCE EVIDENCE. "
 )
+
 _JUDGE_SYSTEM = (
     _JUDGE_RULES + "Reply with JSON only: "
-    '{"claim": "true|false|unverified", "support": "verbatim excerpt from the setup or evidence, or null", '
+    '{"claims": [{"text": "atomic claim", "label": "supported|not_supported|contradicts", '
+    '"support": "verbatim excerpt or null"}], '
+    '"claim": "true|false|unverified", "support": "verbatim excerpt from the setup or evidence, or null", '
     '"responsive": "yes|partly|no", "reason": "one short sentence", '
     '"missing": "what is missing for a complete answer, or null"}'
 )
-# verdicts DERIVED by Python from (claim, responsive): false -> incorrect; unverified -> uncertain;
-# true+yes -> correct; true+partly -> partial; true+no -> off_target (true, but it does not answer the question).
-# A true/false claim only counts when its `support` quote is found in the setup/evidence (otherwise it is downgraded to unverified).
 _JUDGE_VERDICTS = ("correct", "partial", "incorrect", "uncertain", "off_target")
 
 # Judge style. Live evidence (gpu01, 2026-10-26): with think="low" and a 500-token cap the model spent the whole budget
@@ -207,13 +367,30 @@ ECHO_REPAIR = os.environ.get("TUTOR_ECHO_REPAIR", "1").strip() != "0"
 # Optional modular NLI post-check (verify/ package). Default on when the backend is importable;
 # set TUTOR_NLI=0 to skip. Never hard-depends on torch/transformers at import time.
 NLI_POSTCHECK = os.environ.get("TUTOR_NLI", "1").strip() != "0"
+# When the evidence-judge cannot decide (uncertain), open one clarification turn
+# before committing to true/false feedback. Generic; no domain word lists.
+# Pattern: dialogue / ITS systems (clarify-when-necessary). TUTOR_CLAIM_CLARIFY=0 disables.
+CLAIM_CLARIFY = os.environ.get("TUTOR_CLAIM_CLARIFY", "1").strip() != "0"
+
+# Short yes/no for claim-clarify replies (NL + EN + common short forms). Domain-agnostic.
+_AFFIRM_RE = re.compile(
+    r"(?is)^\s*(ja|jawel|jazeker|klopt|juist|precies|inderdaad|akkoord|oke|ok|"
+    r"yes|yeah|yep|yup|correct|right|exactly|indeed|agreed|sure)"
+    r"(?:\b|[,\s.!?]|$)"
+)
+_DENY_RE = re.compile(
+    r"(?is)^\s*(nee|neen|niet|geen|fout|onjuist|"
+    r"no|nope|nah|wrong|incorrect|not really)"
+    r"(?:\b|[,\s.!?]|$)"
+)
 
 
 _JUDGE_SYSTEM_COT = (
     _JUDGE_RULES + "Reply with JSON only, keys in THIS order: "
-    '{"analysis": "2-3 short sentences: first label the relation as entailment, contradiction, or neutral '
-    '(paraphrase or the same relation under a different perspective = entailment or neutral; never contradiction on wording alone); '
-    'then map to claim; then say whether the message answers the question", '
+    '{"analysis": "2-4 short sentences: list atomic claims; for each say supported / not_supported / contradicts '
+    '(paraphrase or the same relation under a different perspective = supported, never contradicts on wording alone); '
+    'then aggregate to claim; then say whether the message answers the question", '
+    '"claims": [{"text": "atomic claim", "label": "supported|not_supported|contradicts", "support": "verbatim or null"}], '
     '"claim": "true|false|unverified", '
     '"support": "verbatim excerpt from the setup or evidence, or null", "responsive": "yes|partly|no", '
     '"reason": "one short sentence", "missing": "what is missing for a complete answer, or null"}'
@@ -233,6 +410,87 @@ def _judge_trigger(act):
             and act.get("turn_intent") in ("answer", "insight", "challenges_tutor"))
 
 
+def classify_clarify_reply(text: str) -> str:
+    """Map a short learner reply after a claim-clarify prompt.
+
+    Returns ``affirm`` | ``deny`` | ``other``. Domain-agnostic surface forms only.
+    """
+    t = (text or "").strip()
+    if not t:
+        return "other"
+    # Long restatement → treat as a new answer, not a pure yes/no.
+    if len(t.split()) >= 8 and not _AFFIRM_RE.match(t) and not _DENY_RE.match(t):
+        return "other"
+    if _AFFIRM_RE.match(t):
+        return "affirm"
+    if _DENY_RE.match(t):
+        return "deny"
+    return "other"
+
+
+def should_open_claim_clarify(judge: dict | None) -> bool:
+    """True when residual uncertainty should open one confirmation turn.
+
+    Industry pattern: clarify-when-necessary — only when a hard true/false
+    would be a guess against the sources. Never on explicit claim=false.
+    """
+    if not CLAIM_CLARIFY or not isinstance(judge, dict) or not judge:
+        return False
+    claim = _norm(judge.get("claim"))
+    verdict = _norm(judge.get("verdict"))
+    if claim == "false" or verdict == "incorrect":
+        return False
+    if claim == "true" and judge.get("support_verified") and verdict in (
+        "correct", "partial", "off_target"
+    ):
+        return False
+    return verdict == "uncertain" or claim == "unverified"
+
+
+def open_claim_clarify(act: dict, learner_text: str, judge: dict, conversation=None) -> dict:
+    """Store one pending confirmation cycle (max attempts=1 until resolved)."""
+    last = _last_tutor_text(conversation or []) if conversation is not None else ""
+    try:
+        q = G.final_question(last) or (last[-300:] if last else "")
+    except Exception:
+        q = last[-300:] if last else ""
+    pending = {
+        "original_claim": str(learner_text or "")[:700],
+        "verdict": _norm(judge.get("verdict")),
+        "claim": _norm(judge.get("claim")),
+        "reason": str(judge.get("reason") or "")[:240],
+        "support": (str(judge.get("support"))[:240] if judge.get("support") else None),
+        "tutor_question": str(q or "")[:400],
+        "attempts": 1,
+    }
+    act["pending_claim_clarify"] = pending
+    return pending
+
+
+def consume_claim_clarify(act: dict, text: str) -> tuple[str | None, str]:
+    """Resolve a pending claim-clarify.
+
+    Returns ``(mode, text_for_judge)`` where mode is affirm|deny|other|None
+    (None = no pending). On affirm, ``text_for_judge`` is the original claim.
+    Always clears the pending slot when mode is not None.
+    """
+    pending = act.get("pending_claim_clarify") if isinstance(act, dict) else None
+    if not isinstance(pending, dict) or not pending.get("original_claim"):
+        return None, text
+    mode = classify_clarify_reply(text)
+    original = str(pending.get("original_claim") or "")
+    act.pop("pending_claim_clarify", None)
+    if mode == "affirm":
+        act["_clarify_confirmed"] = True
+        act["_clarify_original"] = original
+        return "affirm", original
+    if mode == "deny":
+        act["_clarify_denied"] = True
+        return "deny", text
+    # Restatement / new content: judge the new message.
+    return "other", text
+
+
 def _as_dict(x):
     """Model output is untrusted: a field that should be an object may be a string or a list."""
     return x if isinstance(x, dict) else {}
@@ -242,15 +500,14 @@ def _norm(x):
     return str(x or "").strip().lower()
 
 
-def _evidence_lines(evidence, limit=2, chars=500, *, for_verify: bool = True):
+def _evidence_lines(evidence, limit=3, chars=500, *, for_verify: bool = True):
     """Short excerpts for the judge / NLI.
 
     When ``for_verify`` (default), prefer claim-first ``verify_snippets`` so
     grounding tracks the learner statement, not the tutor's last gap/question.
 
-    Default ``limit=2``: after retrieve+rerank, only the top scope-matching
-    passages go to the judge — lower-ranked neighbouring regimes must not
-    dilute the prompt or become NLI's best_premise.
+    Default ``limit=3``: relative-decay filter (in select_verify_snippets) drops
+    weak neighbours; close high scores may keep 2–3 passages for multi-span claims.
     """
     if not isinstance(evidence, dict):
         return []
@@ -266,7 +523,7 @@ def _evidence_lines(evidence, limit=2, chars=500, *, for_verify: bool = True):
     snips = None
     if for_verify:
         try:
-            from knowledge.turn_evidence import snippets_for_verify
+            from tutor_adapters.turn_evidence import snippets_for_verify
             # Narrow top set (rerank + focus_hit); claim = verify query
             snips = snippets_for_verify(evidence, claim=query, max_n=max(1, int(limit)))
         except Exception:
@@ -275,7 +532,7 @@ def _evidence_lines(evidence, limit=2, chars=500, *, for_verify: bool = True):
         raw = list(evidence.get("snippets") or [])
         # Still prefer higher scores if present
         try:
-            from knowledge.turn_evidence import select_verify_snippets
+            from tutor_adapters.turn_evidence import select_verify_snippets
             snips = select_verify_snippets(raw, claim=query, max_n=max(1, int(limit)))
         except Exception:
             snips = raw[: max(1, int(limit))]
@@ -291,6 +548,64 @@ def _evidence_lines(evidence, limit=2, chars=500, *, for_verify: bool = True):
             t = t[:chars]
         if t:
             out.append(t)
+    return out
+
+
+
+def _aggregate_atomic_claims(d):
+    """Industry claim-split aggregate (RAGAS / faithfulness judges).
+
+    If the model returned a non-empty ``claims`` list with labels in
+    {supported, not_supported, contradicts}, derive the overall ``claim``:
+
+      - any contradicts → false
+      - ≥1 supported and none contradicts → true
+      - otherwise → unverified
+
+    Top-level ``support`` is filled from the decisive atomic claim when missing.
+    Missing or empty ``claims`` → leave ``d`` unchanged (backward compatible with
+    older prompts and scripted tests that only set claim/responsive).
+    Domain-agnostic: no word lists.
+    """
+    if not isinstance(d, dict):
+        return d
+    raw = d.get("claims")
+    if not isinstance(raw, list) or not raw:
+        return d
+    labels = []
+    supports = {"supported": None, "contradicts": None}
+    for item in raw:
+        if not isinstance(item, dict):
+            continue
+        lab = _norm(item.get("label"))
+        if lab not in ("supported", "not_supported", "contradicts"):
+            # accept a few aliases models sometimes emit
+            alias = {
+                "entailment": "supported", "entails": "supported", "true": "supported",
+                "contradiction": "contradicts", "false": "contradicts",
+                "neutral": "not_supported", "unverified": "not_supported",
+                "not supported": "not_supported", "unsupported": "not_supported",
+            }.get(lab)
+            lab = alias
+        if lab not in ("supported", "not_supported", "contradicts"):
+            continue
+        labels.append(lab)
+        sup = item.get("support")
+        if sup and lab in supports and not supports[lab]:
+            supports[lab] = str(sup)[:240]
+    if not labels:
+        return d
+    out = dict(d)
+    if "contradicts" in labels:
+        out["claim"] = "false"
+        if supports["contradicts"] and not out.get("support"):
+            out["support"] = supports["contradicts"]
+    elif "supported" in labels:
+        out["claim"] = "true"
+        if supports["supported"] and not out.get("support"):
+            out["support"] = supports["supported"]
+    else:
+        out["claim"] = "unverified"
     return out
 
 
@@ -329,16 +644,14 @@ def _content_tokens(text: str) -> set[str]:
 
 
 def _support_covers_claim(support, learner_text: str) -> bool:
-    """Support must share substance with the learner claim, not only appear somewhere in the corpus.
+    """Minimal scope check for *judge support quotes* only (not NLI premise selection).
 
-    Catches the generic failure mode: quoting a neighbouring regime/section that is in the
-    evidence pack but does not actually underwrite *this* claim (scope mismatch).
+    Used when the LLM judge cites a support string: the quote must share content
+    tokens with the learner claim so a neighbouring regime is not accepted as
+    proof. Language-agnostic; no soft/strict modes and no domain word lists.
 
-    Heuristic (language-agnostic, no domain lists):
-      - need some content-token overlap
-      - the longest distinctive claim token (len >= 6) must appear in the support
-        when the claim has one; that blocks "quote about B proves claim about A"
-    Very short learner lines skip this check (quote-in-evidence remains the other gate).
+    NLI premise selection is handled by the modular pipeline (hybrid retrieve →
+    cross-encoder sentence rank → NLI), not by this helper.
     """
     ctok = _content_tokens(learner_text)
     stok = _content_tokens(support)
@@ -349,15 +662,10 @@ def _support_covers_claim(support, learner_text: str) -> bool:
     overlap = ctok & stok
     if not overlap:
         return False
-    # Strong subject anchors: the longest claim token(s) of length >= 8 must
-    # appear in the support (names, compounds, technical terms). Shorter shared
-    # words ("only", "when", "output") are not enough on their own.
+    # Prefer a long shared anchor when the claim has one; else need 2 tokens.
     strong = [t for t in ctok if len(t) >= 8]
     if strong:
-        if not any(t in stok for t in strong):
-            return False
-        return True
-    # No strong anchors: require at least 2 shared content tokens
+        return any(t in stok for t in strong)
     return len(overlap) >= 2
 
 
@@ -366,87 +674,132 @@ def _judge_call(system, body, opts):
     return _as_dict(res.parsed), (getattr(res, "stats", None) or {}).get("done_reason") == "length"
 
 
-def _nli_postcheck(learner_text: str, evidence_lines: list, d: dict) -> dict | None:
-    """Run modular verify.api.check_claim; adjust claim when NLI is decisive.
+def _nli_atomic_enabled() -> bool:
+    """Per-atomic NLI (FActScore-style). Default on; VERIFY_NLI_ATOMIC=0 disables."""
+    return os.environ.get("VERIFY_NLI_ATOMIC", "1").strip().lower() not in (
+        "0", "false", "no", "off",
+    )
 
-    Policy (generic, asymmetric):
-      - LLM claim=false + NLI entailment|neutral → unverified (cut false rejects on paraphrase)
-      - LLM claim=true  + NLI contradiction       → false (catch false accepts)
-      - LLM claim=unverified + NLI contradiction  → false when confident
-      - otherwise leave LLM claim alone
 
-    Premise alignment: decisive NLI labels only apply when the best premise
-    shares content tokens with the claim (same scope). Otherwise a high score
-    against an off-topic section must not steer claim=true/false.
+def _nli_postcheck(
+    learner_text: str,
+    evidence_lines: list,
+    d: dict,
+    *,
+    context: str | None = None,
+) -> dict | None:
+    """Thin tutor adapter around modular verify.api (check_claim + reconcile).
+
+    Industry pattern (FActScore / FEVER / production RAG):
+      decompose → retrieve → cross-encoder sentence rank → NLI per claim → aggregate.
+    When VERIFY_NLI_ATOMIC=1 (default), NLI runs on atomic claims (judge list or
+    heuristic split), not the raw multi-clause utterance. Meta/hedge units are skipped.
+    Lexical soft/strict gates are intentionally *not* applied here.
+
+    context:
+        Optional tutor question / active focus (from last tutor turn). Passed
+        into evidence-bag so mode-mismatched quotes do not force false.
     """
     try:
-        from verify.api import check_claim
+        from verify.api import check_claim, reconcile_atomic_claims, reconcile_llm_claim
+        from verify.decompose import claims_from_judge, decompose_claims
     except Exception:
         return {"applied": False, "reason": "verify_import_failed"}
-    # Only snippets already selected for verify (top rerank / focus). Prefer
-    # those that share content tokens with the claim; do *not* fall back to
-    # off-scope lines — that is how a lower Eco chunk used to become best_premise.
-    aligned = [e for e in (evidence_lines or []) if _support_covers_claim(e, learner_text)]
-    if aligned:
-        use_lines = aligned
-        had_aligned = True
-    elif evidence_lines:
-        # Evidence was pre-filtered; still run NLI but require premise gate
-        use_lines = list(evidence_lines)
-        had_aligned = False
-    else:
+
+    use_lines = [e for e in (evidence_lines or []) if str(e).strip()]
+    if not use_lines:
         return {"applied": False, "reason": "no_evidence_for_nli"}
+
+    prior = _norm(d.get("claim"))
+    qctx = (context or "").strip()[:500] or None
+
+    # Optional dual-perspective evidence enrichment (FEVER-style; env off by default)
+    def _enrich_lines(claim_text: str, base: list) -> list:
+        try:
+            from knowledge.verify import dual_perspective_enabled, evidence_for
+            if not dual_perspective_enabled():
+                return base
+            pack = evidence_for(
+                claim_text,
+                max_snippets=6,
+                use_wiki=False,
+                use_local=True,
+                dual_perspective=True,
+            )
+            extra = [
+                str(s.get("text") or "").strip()
+                for s in (pack.get("snippets") or [])
+                if str(s.get("text") or "").strip()
+            ]
+            if not extra:
+                return base
+            seen = {x[:120].lower() for x in base}
+            merged = list(base)
+            for e in extra:
+                if e[:120].lower() not in seen:
+                    seen.add(e[:120].lower())
+                    merged.append(e)
+            return merged
+        except Exception:
+            logger.exception("dual evidence enrich failed")
+            return base
+
+    # --- Atomic path (default) ---
+    if _nli_atomic_enabled():
+        prior_atoms = claims_from_judge(d if isinstance(d, dict) else None)
+        try:
+            dec = decompose_claims(
+                learner_text or "",
+                max_claims=3,
+                prior_atoms=prior_atoms or None,
+            )
+            texts = dec.checkable_texts
+        except Exception:
+            logger.exception("claim decompose failed; falling back to whole utterance")
+            texts = []
+
+        if texts:
+            try:
+                # Enrich once using first atomic (or full text) so CE sees refute hits
+                seed = texts[0] if texts else (learner_text or "")
+                lines_for_nli = _enrich_lines(seed, use_lines)
+                info = reconcile_atomic_claims(
+                    prior,
+                    texts,
+                    lines_for_nli,
+                    context=qctx,
+                )
+            except Exception:
+                logger.exception("atomic NLI post-check failed; leaving LLM claim")
+                return {"applied": False, "reason": "nli_call_failed"}
+            info["decompose_source"] = dec.source
+            info["n_checkable"] = len(texts)
+            info["aligned_evidence"] = any(
+                a.get("aligned_evidence") for a in (info.get("atomic") or [])
+            )
+            return info
+        # No checkable atoms (pure meta/hedge) → do not force NLI on the blob
+        return {
+            "applied": False,
+            "reason": "no_checkable_atomic_claims",
+            "claim": prior,
+            "n_atomic": 0,
+        }
+
+    # --- Whole-utterance path (VERIFY_NLI_ATOMIC=0) ---
     try:
-        result = check_claim(learner_text, use_lines)
+        result = check_claim(learner_text, use_lines, context=qctx)
     except Exception:
         logger.exception("NLI post-check failed; leaving LLM claim")
         return {"applied": False, "reason": "nli_call_failed"}
-    info = {
-        "applied": False,
-        "label": result.label,
-        "claim_hint": result.claim_hint,
-        "scores": result.scores,
-        "backend": result.backend,
-        "best_premise": (result.best_premise[:200] if result.best_premise else None),
-        "aligned_evidence": bool(had_aligned or aligned),
-    }
-    if str(result.backend).startswith(("unavailable", "skipped")):
-        return info
-    # Gate: decisive labels require premise ↔ claim token overlap
-    premise_ok = True
-    if result.label in ("entailment", "contradiction"):
-        prem = result.best_premise or ""
-        if not prem or not _support_covers_claim(prem, learner_text):
-            premise_ok = False
-            info["reason"] = "nli_premise_misaligned"
-            info["label_raw"] = result.label
-            # Do not steer the LLM claim with an off-scope premise
-            info["claim"] = _norm(d.get("claim"))
-            return info
-    info["premise_aligned"] = premise_ok
-    llm_claim = _norm(d.get("claim"))
-    new_claim = llm_claim
-    downgraded = False
-    if llm_claim == "false" and result.label in ("entailment", "neutral"):
-        new_claim = "unverified"
-        downgraded = True
-        info["reason"] = "nli_blocks_false_reject"
-    elif llm_claim == "true" and result.label == "contradiction":
-        new_claim = "false"
-        info["reason"] = "nli_forces_false"
-    elif llm_claim in ("unverified", None, "") and result.label == "contradiction":
-        new_claim = "false"
-        info["reason"] = "nli_fills_false"
-    elif llm_claim in ("unverified", None, "") and result.label == "entailment":
-        new_claim = "true"
-        info["reason"] = "nli_fills_true"
-    if new_claim != llm_claim:
-        info["applied"] = True
-        info["claim"] = new_claim
-        info["downgraded"] = downgraded
-        info["prior_claim"] = llm_claim
-    else:
-        info["claim"] = llm_claim
+
+    premise_ok = bool(result.best_premise) if result else False
+    info = reconcile_llm_claim(
+        prior,
+        result,
+        premise_aligned=premise_ok,
+    )
+    info["aligned_evidence"] = premise_ok
     return info
 
 
@@ -464,7 +817,15 @@ def _judge_turn(state, conversation, text, evidence=None):
     ev = _evidence_lines(evidence)
     ev_block = ("SOURCE EVIDENCE (excerpts; absence of evidence is not proof of falsity):\n" + "\n".join(f"- {e}" for e in ev)
                 if ev else "SOURCE EVIDENCE: (none)")
+    confirm_note = ""
+    if act.get("_clarify_confirmed"):
+        confirm_note = (
+            "\n\nNOTE: the learner CONFIRMED that the message above is what they meant "
+            "(reply to a prior clarification). Judge that claim against SETUP and SOURCE EVIDENCE; "
+            "paraphrase of the same relation is not contradiction."
+        )
     body = (f"{setup}\n\n{ev_block}\n\nTUTOR'S QUESTION:\n{question[:400]}\n\nLEARNER'S MESSAGE:\n{(text or '')[:700]}"
+            f"{confirm_note}"
             f"\n\nTUTOR'S KEY (untrusted, may be wrong):\n{(str(key) if key else '(none)')[:300]}")
     meta = act["_judge_meta"]
     meta["called"] = True
@@ -491,6 +852,8 @@ def _judge_turn(state, conversation, text, evidence=None):
                 d = d2
         except Exception:
             logger.exception("judge retry failed")
+    # Claim-split aggregate (optional `claims` list from the model). Pure Python; no domain lists.
+    d = _aggregate_atomic_claims(d)
     claim = _norm(d.get("claim"))
     sv, downgraded = None, False
     if claim in ("true", "false"):
@@ -521,7 +884,7 @@ def _judge_turn(state, conversation, text, evidence=None):
     # is missing so the tutor keeps working offline / without torch.
     nli_info = None
     if NLI_POSTCHECK and ev and (text or "").strip():
-        nli_info = _nli_postcheck(text, ev, d)
+        nli_info = _nli_postcheck(text, ev, d, context=question)
         if nli_info and nli_info.get("applied"):
             d = dict(d)
             d["claim"] = nli_info["claim"]
@@ -531,13 +894,33 @@ def _judge_turn(state, conversation, text, evidence=None):
         meta["failed"] = True
         return None
     miss = d.get("missing")
+    atomic = d.get("claims") if isinstance(d.get("claims"), list) else None
+    # Counter-evidence quote for CONFRONT (same as merged path)
+    counter_quote = None
+    if isinstance(nli_info, dict):
+        bag = None
+        det = nli_info.get("detail")
+        if isinstance(det, dict):
+            bag = det.get("evidence_bag") if isinstance(det.get("evidence_bag"), dict) else None
+        if bag is None and isinstance(nli_info.get("evidence_bag"), dict):
+            bag = nli_info.get("evidence_bag")
+        if isinstance(bag, dict) and bag.get("quote"):
+            counter_quote = str(bag.get("quote") or "").strip()[:240] or None
+        if not counter_quote and nli_info.get("best_premise"):
+            counter_quote = str(nli_info.get("best_premise") or "").strip()[:240] or None
+    if not counter_quote and d.get("support"):
+        counter_quote = str(d.get("support") or "").strip()[:240] or None
     act["judge"] = {"verdict": v, "claim": _norm(d.get("claim")) or None, "responsive": _norm(d.get("responsive")) or None,
                     "reason": str(d.get("reason") or "")[:240],
                     "analysis": str(d.get("analysis") or "")[:400],
                     "support": (str(d.get("support"))[:240] if d.get("support") else None),
                     "support_verified": sv, "downgraded": downgraded,
                     "missing": (str(miss)[:240] if miss and str(miss).lower() not in ("null", "none") else None),
-                    "nli": nli_info}
+                    "claims": ([{"text": str(c.get("text") or "")[:160],
+                                 "label": _norm(c.get("label")),
+                                 "support": (str(c.get("support"))[:160] if c.get("support") else None)}
+                                for c in (atomic or []) if isinstance(c, dict)][:4] or None),
+                    "nli": nli_info, "counter_quote": counter_quote}
     # Off-target streak: consecutive plain answers that do not address the tutor's question. Two in a row means the
     # TUTOR's line of questioning is not landing (the learner keeps offering valid points of their own).
     if act.get("turn_intent") == "answer":
@@ -1459,6 +1842,23 @@ def _handle_turn(
         T.save_state(state, user_id=user_id) if save else None
         # Fall through — learner text unchanged in history
 
+    # Pending claim-clarify (uncertain judge → one confirmation turn)
+    # Industry pattern: clarify-when-necessary. Affirm re-judges the original claim;
+    # deny / restatement judges the new text. Domain-agnostic yes/no surface forms only.
+    # Keep the raw learner message for conversation history; only the judge/classify text may change.
+    _user_visible = text
+    _act_cc = state.get("active_session") or {}
+    if isinstance(_act_cc, dict):
+        _act_cc.pop("_clarify_confirmed", None)
+        _act_cc.pop("_clarify_denied", None)
+        _act_cc.pop("_clarify_original", None)
+        _act_cc.pop("_clarify_mode", None)
+        _cc_mode, text = consume_claim_clarify(_act_cc, text)
+        if _cc_mode is not None:
+            _act_cc["_clarify_mode"] = _cc_mode
+            if _cc_mode == "affirm" and not (text or "").strip():
+                text = str(_act_cc.get("_clarify_original") or "")
+
     # Pending subject choice (stay / switch / new) — meta, no teaching
     _act_ch = state.get("active_session") or {}
     _pending = _act_ch.get("pending_subject_choice") if isinstance(_act_ch, dict) else None
@@ -1486,7 +1886,7 @@ def _handle_turn(
             if chosen.get("action") == "stay":
                 # Optional: set focus mode from proposed title
                 try:
-                    from knowledge.focus import update_session_focus
+                    from tutor_adapters.focus import update_session_focus
                     update_session_focus(state, _pending.get("proposed") or text)
                 except Exception:
                     pass
@@ -1608,7 +2008,7 @@ def _handle_turn(
             }
 
     base_prompt = T.load_system_prompt()
-    conversation.append({"role": "user", "content": text})
+    conversation.append({"role": "user", "content": _user_visible})
 
     if active.get("active"):
         state["active_session"]["question_number"] = int(
@@ -1687,25 +2087,45 @@ def _handle_turn(
     _a0.pop("turn_correctness", None)
     _a0.pop("judge", None)
     _a0.pop("_judge_meta", None)
-    _classify_turn(state, conversation, text)
-
-    # Learner-named mode (eco / EV Boost / ...) BEFORE the policy: the FOCUS MODE line used to lag one turn.
+    # Learner-named mode BEFORE policy (FOCUS MODE must not lag one turn).
     try:
-        from knowledge.focus import update_session_focus
+        from tutor_adapters.focus import update_session_focus
         update_session_focus(state, text)
     except Exception:
         pass
 
-    # B1: optional evidence pack (local docs + wiki). Gathered BEFORE the judge: the judge must see the sources, otherwise
-    # it can only judge relevance and calls a true statement "incorrect" (pilot_ems_v3: 4 false rejects of sheet-true claims).
+    # B1 evidence BEFORE judge/analyze so claim checks see sources.
     _evidence = {"status": "not_found", "snippets": [], "enabled": False}
     try:
-        from knowledge.turn_evidence import gather_turn_evidence
+        from tutor_adapters.turn_evidence import gather_turn_evidence
         _evidence = gather_turn_evidence(state, text, tutor_mod=T)
     except Exception:
         logger.exception("turn evidence gather failed")
 
-    _judge_turn(state, conversation, text, evidence=_evidence)
+    # Neon #10: prefer one merged analyze call; fall back to classify + judge.
+    _merged = None
+    try:
+        _merged = _analyze_turn(state, conversation, text, evidence=_evidence)
+    except Exception:
+        logger.exception("merged analyze failed; falling back")
+        _merged = None
+    if not _merged:
+        _classify_turn(state, conversation, text)
+        _judge_turn(state, conversation, text, evidence=_evidence)
+
+    # After the judge: open at most one confirmation cycle when residual uncertainty
+    # remains. Skip if this turn already resolved a prior clarify (avoid loops).
+    _act_j = state.get("active_session") or {}
+    _j_now = _act_j.get("judge") if isinstance(_act_j.get("judge"), dict) else None
+    if (
+        isinstance(_act_j, dict)
+        and _act_j.get("active")
+        and not _act_j.get("_clarify_confirmed")
+        and not _act_j.get("_clarify_denied")
+        and not _act_j.get("pending_claim_clarify")
+        and should_open_claim_clarify(_j_now)
+    ):
+        open_claim_clarify(_act_j, text, _j_now, conversation=conversation)
 
     policy = T.suggest_next_activity(state)
     _ed = _evidence_discipline(_evidence)
@@ -1747,7 +2167,7 @@ def _handle_turn(
     try:
         messages = T.build_messages(base_prompt, state, conversation, policy=policy)
         try:
-            from knowledge.turn_evidence import inject_evidence_into_messages
+            from tutor_adapters.turn_evidence import inject_evidence_into_messages
             messages = inject_evidence_into_messages(messages, _evidence)
         except Exception:
             logger.exception("evidence inject failed")
@@ -1904,7 +2324,23 @@ def _handle_turn(
             _act = state.get("active_session") or {}
             _ot = T.get_open_thread(_act)
             _ladder = ((_ot or {}).get("gap_card") or {}).get("scaffold_ladder") or []
-            _target = _act.get("parked_thread_q") or (_ladder[0] if _ladder else None)
+            # Confront lock (claim=false): do not re-inject a parked curriculum gap
+            # as the repair target — keep the question on repairing the contradicted claim.
+            _confront = bool(
+                _act.get("confront_lock")
+                or (isinstance(policy, dict) and policy.get("confront_lock"))
+                or (isinstance(policy, dict) and policy.get("pedagogical_move") == "CONFRONT_MISCONCEPTION")
+            )
+            if _confront:
+                _j = _act.get("judge") if isinstance(_act.get("judge"), dict) else {}
+                _cq = str((_j or {}).get("counter_quote") or "").strip()[:120]
+                _target = (
+                    "Force repair of the contradicted claim with a short what-if from the source"
+                    + (f' (counter-quote cue: "{_cq}")' if _cq else "")
+                    + "; do not re-ask a prior curriculum gap question."
+                )
+            else:
+                _target = _act.get("parked_thread_q") or (_ladder[0] if _ladder else None)
             new_ans = None
             try:
                 new_ans = _repair_repeat(messages, G.final_question(answer), _target,
@@ -2281,6 +2717,12 @@ def _handle_turn(
         stats.setdefault("turn_intent", _act_out.get("turn_intent"))
     if _act_out.get("turn_correctness"):
         stats.setdefault("turn_correctness", _act_out.get("turn_correctness"))
+    if _act_out.get("pending_claim_clarify"):
+        stats["claim_clarify_pending"] = True
+    if _act_out.get("_clarify_mode"):
+        stats["claim_clarify_resolved"] = _act_out.get("_clarify_mode")
+    if _act_out.get("_clarify_confirmed"):
+        stats["claim_clarify_confirmed"] = True
 
     # Surface-form contract: strip approval openers the judge did not authorize
     try:
@@ -2292,6 +2734,13 @@ def _handle_turn(
         if _j_scrub is None and isinstance(_act_sc.get("judge"), dict):
             _j_scrub = _act_sc.get("judge")
         _soft = bool(_act_sc.get("soft_incorrect"))
+        # CONFRONT move: always treat as soft_incorrect for surface scrub
+        try:
+            from tutor_adapters.moves import select_pedagogical_move
+            if select_pedagogical_move(state).get("id") == "CONFRONT_MISCONCEPTION":
+                _soft = True
+        except Exception:
+            pass
         answer, _scrubbed = scrub_false_approval(answer, _j_scrub, soft_incorrect=_soft)
         if _scrubbed:
             result["response"] = answer
@@ -2305,7 +2754,7 @@ def _handle_turn(
     # B1: learner-visible sources (Python-owned footer; model must not invent these)
     _sources = []
     try:
-        from knowledge.turn_evidence import sources_payload, format_sources_footer
+        from tutor_adapters.turn_evidence import sources_payload, format_sources_footer
         if _evidence.get("status") in ("found", "weak") and _evidence.get("snippets"):
             _sources = sources_payload(_evidence)
             stats["evidence_status"] = _evidence.get("status")

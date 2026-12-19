@@ -19,8 +19,20 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from sim.intent import choose_intent
-from sim.student import student_utterance, StudentMemory
+from sim.student import StudentMemory
 from sim.curriculum import curriculum_steps, message_for_step
+from sim.rubric import score_session, score_batch
+
+def _student_utterance_fn():
+    """Scripted (default) or LLM student — Neon §4.5."""
+    import os
+    mode = (os.environ.get("SIM_STUDENT") or "script").strip().lower()
+    if mode in ("llm", "1", "true", "yes", "on"):
+        from sim.llm_student import student_utterance as fn
+        return fn
+    from sim.student import student_utterance as fn
+    return fn
+
 from sim.metrics import summarize_metrics
 
 SIM_DIR = Path(__file__).resolve().parent
@@ -278,6 +290,7 @@ def run_session(
     tutor_last = ""
     setup_meta: dict[str, Any] = {}
     memory = StudentMemory()
+    student_utterance = _student_utterance_fn()
 
     # --- in-memory state for the whole session ---
     state = _fresh_state(user_id)
@@ -382,6 +395,7 @@ def run_session(
         "sim_health": sim_health,
         "turns": rows,
         "metrics": summarize_metrics(rows),
+                "rubric": score_session(rows),
     }
 
 
@@ -399,25 +413,50 @@ def run_batch(
 ) -> dict[str, Any]:
     seeds = seeds or [0, 1]
     sessions = []
+    # Build plan first so we can show progress / ETA on stderr.
+    plan: list[tuple[str, str, int, str]] = []
     for pn in persona_names:
-        persona = load_persona(pn)
         for sn in scenario_names:
-            scenario = load_scenario(sn)
             for seed in seeds:
                 uid = f"sim_{pn}_{sn}_{seed}".replace("/", "_")[:64]
-                sessions.append(
-                    run_session(
-                        persona=persona,
-                        scenario=scenario,
-                        handle_turn=handle_turn,
-                        max_turns=max_turns,
-                        seed=seed,
-                        user_id=uid,
-                        save=False,
-                        use_curriculum=use_curriculum,
-                        require_active=require_active,
-                    )
-                )
+                plan.append((pn, sn, seed, uid))
+    n_plan = len(plan)
+    print(f"sim batch: {n_plan} sessions planned", file=__import__("sys").stderr, flush=True)
+    t_batch = __import__("time").monotonic()
+    for i, (pn, sn, seed, uid) in enumerate(plan, 1):
+        t_sess = __import__("time").monotonic()
+        print(
+            f"sim [{i}/{n_plan}] start {pn} / {sn} seed={seed}",
+            file=__import__("sys").stderr,
+            flush=True,
+        )
+        persona = load_persona(pn)
+        scenario = load_scenario(sn)
+        sessions.append(
+            run_session(
+                persona=persona,
+                scenario=scenario,
+                handle_turn=handle_turn,
+                max_turns=max_turns,
+                seed=seed,
+                user_id=uid,
+                save=False,
+                use_curriculum=use_curriculum,
+                require_active=require_active,
+            )
+        )
+        elapsed = __import__("time").monotonic() - t_sess
+        rate = i / max(1e-6, __import__("time").monotonic() - t_batch)
+        eta = (n_plan - i) / rate if rate > 0 else float("nan")
+        eta_s = int(eta) if eta == eta else -1
+        eta_txt = f"{eta_s // 60}m{eta_s % 60:02d}s" if eta_s >= 0 else "?"
+        n_turns = len(sessions[-1].get("turns") or [])
+        print(
+            f"sim [{i}/{n_plan}] done  {pn} / {sn}  turns={n_turns}  "
+            f"{elapsed:.1f}s  eta≈{eta_txt}",
+            file=__import__("sys").stderr,
+            flush=True,
+        )
     all_turns = [t for s in sessions for t in s["turns"]]
     report: dict[str, Any] = {
         "n_sessions": len(sessions),
@@ -444,6 +483,10 @@ def run_batch(
             ),
         },
         "sessions": sessions,
+        "rubric": score_batch(sessions),
+        "student_mode": (
+            __import__("os").environ.get("SIM_STUDENT") or "script"
+        ).strip().lower(),
     }
     if write_run:
         rid = run_id or datetime.now(timezone.utc).strftime("run_%Y%m%d_%H%M%S")
@@ -478,6 +521,10 @@ def run_batch(
             all_txt.append("=" * 72)
             all_txt.append(format_transcript(s))
         (out_dir / "all_transcripts.txt").write_text("\n".join(all_txt), encoding="utf-8")
+        (out_dir / "rubric.json").write_text(
+            json.dumps(report.get("rubric") or {}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
         report["all_transcripts"] = str(out_dir / "all_transcripts.txt")
         (out_dir / "summary.json").write_text(
             json.dumps(

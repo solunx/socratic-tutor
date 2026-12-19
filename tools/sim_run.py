@@ -63,6 +63,8 @@ def main(argv=None) -> int:
     ap.add_argument("--max-turns", type=int, default=None)
     ap.add_argument("--write-run", action="store_true", help="write sim/runs/<id>/")
     ap.add_argument("--run-id", default=None)
+    ap.add_argument("--student", default=None, choices=["script", "llm"],
+                    help="SIM_STUDENT mode: script (default) or llm (Neon LLM-learner)")
     ap.add_argument("--out", default=None, help="also write single JSON report path")
     args = ap.parse_args(argv)
 
@@ -80,6 +82,9 @@ def main(argv=None) -> int:
         scenarios = [x.strip() for x in (args.scenarios or "ems_eco_basics").split(",") if x.strip()]
 
     seeds = [int(x) for x in args.seeds.split(",") if x.strip() != ""]
+    if args.student:
+        import os
+        os.environ["SIM_STUDENT"] = args.student
 
     from sim.runner import run_batch
 
@@ -102,6 +107,8 @@ def main(argv=None) -> int:
     print(json.dumps({
         "n_sessions": report["n_sessions"],
         "summary": report["summary"],
+        "rubric": report.get("rubric"),
+        "student_mode": report.get("student_mode"),
         "run_id": report.get("run_id"),
         "run_dir": report.get("run_dir"),
     }, ensure_ascii=False, indent=2))

@@ -741,15 +741,129 @@ _JUDGE_TAIL = (
 
 # Surface-form contract: model may still open with approval; Python strips it when the
 # judge did not authorize affirmation. Domain-agnostic (NL + EN openers only).
+# "goed," / "Goed, we gaan…" is a discourse marker, NOT approval.
+# Only treat clear affirmations as approval openers (Neon audit 2026-12-15).
+# ---------------------------------------------------------------------------
+# Multilingual false-approval scrub (NL / EN / FR / DE)
+# Detect language from the draft itself; replace with a neutral opener in
+# the *same* language. No domain words. Expand patterns without per-doc bias.
+# ---------------------------------------------------------------------------
 _APPROVAL_OPEN_RE = re.compile(
-    r"(?is)^\s*(?:dat klopt\b|juist\b|goed\b|"
-    r"that'?s right\b|that is right\b|that is correct\b|correct\b|"
-    r"you'?re right\b|you are right\b|je hebt gelijk\b)"
+    r"(?is)^\s*(?:"
+    # NL — hard approval + "Goed," only when it praises the learner's claim
+    r"dat klopt\b|juist[,.]|goed zo\b|goed[!]|goed\.|"
+    r"goed,\s+(?:je hebt|dat is|precies)\b|"
+    r"je hebt gelijk\b|je hebt (?:de )?kern\b|je hebt het (?:nu )?goed\b|"
+    r"je hebt .{0,40}(?:scherp|helder|juist|goed)\b|"
+    r"precies[,.!]|inderdaad[,.!]|"
+    # EN
+    r"that'?s right\b|that is right\b|that is correct\b|"
+    r"you'?re right\b|you are right\b|"
+    r"good,\s+(?:you (?:have|got)|that is|exactly)\b|"
+    r"you (?:have|got) (?:the )?(?:core|essence)\b|"
+    r"you (?:have|got) .{0,40}(?:sharp|clear|right|correct)\b|"
+    r"exactly[,.!]|correct[,.!]|"
+    # FR
+    r"c'?est (?:exact|correct|juste)\b|tu as raison\b|vous avez raison\b|"
+    r"bien,\s+(?:tu as|vous avez|c'?est)\b|"
+    r"exactement[,.!]|tout à fait[,.!]|"
+    # DE
+    r"das stimmt\b|genau[,.!]|richtig[,.!]|du hast recht\b|sie haben recht\b|"
+    r"gut,\s+(?:du hast|sie haben|das ist)\b"
+    r")"
 )
+
+# Soft mid-turn affirmation of a contradicted claim (scrub first sentence only).
+# Catches praise of the learner's *conclusion* even without classic "dat klopt".
+_CORE_AFFIRM_RE = re.compile(
+    r"(?is)^\s*(?:"
+    r"je hebt (?:de )?kern[^.]{0,80}\.|"
+    r"je hebt het (?:nu )?goed[^.]{0,80}\.|"
+    r"je hebt .{0,50}(?:scherp|helder|juist)[^.]{0,60}\.|"
+    r"goed,\s+je hebt[^.]{0,100}\.|"
+    r"you (?:have|got) (?:the )?(?:core|essence)[^.]{0,80}\.|"
+    r"you (?:have|got) .{0,50}(?:sharp|clear|right)[^.]{0,60}\.|"
+    r"good,\s+you (?:have|got)[^.]{0,100}\.|"
+    r"dat is precies (?:het punt|juist)[^.]{0,80}\.|"
+    r"that(?:'s| is) (?:exactly )?(?:the )?(?:point|core)[^.]{0,80}\.|"
+    r"tu as (?:bien )?compris[^.]{0,80}\.|"
+    r"das ist (?:genau )?der (?:punkt|kern)[^.]{0,80}\."
+    r")"
+)
+
+# Replacement openers when approval is forbidden (same language as draft).
+_SCRUB_OPENERS = {
+    # hard reject (claim=false / incorrect)
+    "reject": {
+        "nl": "Die bewering houdt zo niet stand volgens de bron. ",
+        "en": "That claim does not hold up according to the source. ",
+        "fr": "Cette affirmation ne tient pas selon la source. ",
+        "de": "Diese Behauptung hält laut Quelle so nicht stand. ",
+    },
+    # soft abstain (uncertain / unverified)
+    "abstain": {
+        "nl": "Dat kan ik op basis van de bron niet bevestigen. ",
+        "en": "I cannot confirm that on the basis of the source. ",
+        "fr": "Je ne peux pas confirmer cela d'après la source. ",
+        "de": "Das kann ich anhand der Quelle nicht bestätigen. ",
+    },
+}
+
+
+def detect_reply_lang(text: str, *, default: str = "nl") -> str:
+    """Lightweight language guess from the reply text (no extra deps).
+
+    Order: strong function-word / approval cues → default.
+    Enough for scrub openers; not a full language-ID model.
+    """
+    t = (text or "").lower()
+    if not t.strip():
+        return default
+    # Count simple cues
+    scores = {"nl": 0, "en": 0, "fr": 0, "de": 0}
+    cues = {
+        "nl": (
+            " de ", " het ", " een ", " van ", " niet ", " volgens ", " bron",
+            "dat klopt", "juist", "goed zo", "je hebt", "precies", "inderdaad",
+            "bewering", "klopt",
+        ),
+        "en": (
+            " the ", " and ", " that ", " with ", " according ", " source",
+            "that's right", "you are right", "exactly", "cannot confirm",
+            "does not hold",
+        ),
+        "fr": (
+            " le ", " la ", " les ", " des ", " une ", " est ", " selon ",
+            "c'est", "tu as raison", "exactement", "source",
+        ),
+        "de": (
+            " der ", " die ", " das ", " und ", " nicht ", " laut ", " quelle",
+            "das stimmt", "genau", "richtig", "du hast recht",
+        ),
+    }
+    padded = f" {t} "
+    for lang, words in cues.items():
+        for w in words:
+            if w in padded or w in t:
+                scores[lang] += 1
+    best = max(scores, key=scores.get)
+    if scores[best] == 0:
+        return default
+    return best
+
+
+def scrub_opener(kind: str, lang: str) -> str:
+    """kind in {'reject','abstain'}; lang in nl|en|fr|de."""
+    table = _SCRUB_OPENERS.get(kind) or _SCRUB_OPENERS["abstain"]
+    return table.get(lang) or table.get("en") or next(iter(table.values()))
 
 
 def approval_allowed(judge, *, soft_incorrect=False):
-    """Whether the tutor may open with an approval phrase this turn."""
+    """Whether the tutor may open with an approval phrase this turn.
+
+    Phase-22 polarity: partial/unverified must NOT unlock approval openers.
+    Only correct (or claim=true with verified support) may affirm.
+    """
     if soft_incorrect:
         return False
     if not isinstance(judge, dict) or not judge:
@@ -758,13 +872,15 @@ def approval_allowed(judge, *, soft_incorrect=False):
     if claim == "false":
         return False
     v = str(judge.get("verdict") or "").lower()
-    if v == "correct":
+    if v in ("incorrect", "uncertain"):
+        return False
+    # Grounded true substance: allow affirming even if off_target / partial
+    if claim == "true" and judge.get("support_verified"):
+        if v in ("off_target", "partial", "correct"):
+            return True
+    if v == "correct" and claim in ("true", "unverified", ""):
         return True
-    if v == "partial":
-        return True  # may affirm the solid part
-    # off_target / uncertain / incorrect: no "Dat klopt"-style opener.
-    # off_target may still praise substance in later clauses; the forbidden
-    # openers are the ones that teach a wrong claim when claim was mislabeled.
+    # partial without verified true claim: no "you have the core" openers
     return False
 
 
@@ -772,25 +888,44 @@ def scrub_false_approval(text, judge, *, soft_incorrect=False):
     """
     If the reply opens with approval while the judge forbids it, replace the first
     sentence with a neutral non-affirmation. Returns (new_text, did_scrub).
+
+    Guards (Neon audit): never wipe a whole turn; never treat discourse
+    markers like "Goed, we beginnen…" as approval; skip meta/setup lines.
     """
     t = (text or "").strip()
     if not t or approval_allowed(judge, soft_incorrect=soft_incorrect):
         return t, False
-    if not _APPROVAL_OPEN_RE.match(t):
+    if not (_APPROVAL_OPEN_RE.match(t) or _CORE_AFFIRM_RE.match(t)):
         return t, False
+    # First sentence end
     end = len(t)
     for i, c in enumerate(t):
         if c in ".!?" and i >= 12:
             end = i + 1
             break
+    first = t[:end].strip()
     rest = t[end:].lstrip()
+    # Never leave only a robot disclaimer (setup / short turns).
+    if not rest:
+        return t, False
+    # Meta / conversational dispute — do not rewrite to "cannot confirm".
+    low_first = first.lower()
+    if any(
+        m in low_first
+        for m in (
+            "je blijft", "you keep", "ik bedoel", "i mean",
+            "je vroeg", "you asked", "meta",
+        )
+    ):
+        return t, False
     v = str((judge or {}).get("verdict") or "").lower()
     claim = str((judge or {}).get("claim") or "").lower()
+    lang = detect_reply_lang(t)
     if v == "incorrect" or claim == "false" or soft_incorrect:
-        opener = "Die bewering houdt zo niet stand volgens de bron. "
+        opener = scrub_opener("reject", lang)
     else:
-        opener = "Dat kan ik op basis van de bron niet bevestigen. "
-    out = (opener + rest).strip() if rest else opener.strip()
+        opener = scrub_opener("abstain", lang)
+    out = (opener + rest).strip()
     return out, True
 
 
@@ -812,8 +947,17 @@ def judge_directive(j):
                 "One clause of reason from the evidence; then ONE counter-case question; do not lecture."
                 + _JUDGE_TAIL)
     if v == "uncertain":
-        return (_JUDGE_HEAD + f"UNCERTAIN ({why}). Do not call the answer right or wrong. Ask how they arrived at it."
-                + _JUDGE_TAIL)
+        # Industry pattern (tutoring + dialogue): under residual uncertainty, ask ONE
+        # confirmation question that pins the claim, then judge that clearer form —
+        # do not invent a hard true/false from parametric knowledge.
+        return (
+            _JUDGE_HEAD + f"UNCERTAIN ({why}). Do not call the answer right or wrong. "
+            "Ask ONE short confirmation question that restates their claim more sharply "
+            "(yes/no or A/B), grounded in the SOURCE EVIDENCE wording when available "
+            "(e.g. 'bedoel je dat …?' / 'do you mean that …?'). Do not introduce new facts. "
+            "Do not lecture; wait for their yes/no or restatement."
+            + _JUDGE_TAIL
+        )
     if v == "off_target":
         return (_JUDGE_HEAD + f"the learner's statement is TRUE ({why}) but it does not answer your question. FIRST sentence: "
                 "confirm the substance of what they got right (accept paraphrases of the same mechanism; do not reject on "
@@ -852,11 +996,19 @@ def suggest_next_activity(state):
         else:
             p["reason"] = f"{p['reason']} | {ds}"
     try:
-        from knowledge.focus import focus_policy_line
+        from tutor_adapters.focus import focus_policy_line
         fl = focus_policy_line(state)
         if fl and p.get("reason") is not None:
-            p["reason"] = f"{p['reason']} | {fl}"
+            # When single-move is on, focus is absorbed into move selection — skip stack.
+            from tutor_adapters.moves import single_move_enabled
+            if not single_move_enabled():
+                p["reason"] = f"{p['reason']} | {fl}"
             p["focus_mode"] = ((state or {}).get("active_session") or {}).get("focus_mode")
+    except Exception:
+        pass
+    try:
+        from tutor_adapters.moves import apply_single_move_to_policy
+        p = apply_single_move_to_policy(p, state)
     except Exception:
         pass
     return p

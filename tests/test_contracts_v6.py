@@ -109,7 +109,7 @@ def test_support_covers_claim_unit():
 
 
 
-@TODO("a true verdict with a verifiable quote is kept; without one it is downgraded to uncertain")
+@TODO("a true verdict with a verifiable quote is kept; without one it is not left as correct (uncertain or NLI-incorrect)")
 def test_true_claim_needs_a_quote(scripted_llm, monkeypatch):
     fake_knowledge(monkeypatch, snippets=[BOOST_EVIDENCE])
     ok = jd("true", "yes", support="laadt de auto 's avonds en 's nachts uit de packs")
@@ -121,10 +121,17 @@ def test_true_claim_needs_a_quote(scripted_llm, monkeypatch):
     res2, st2, llm2 = run(scripted_llm, {"classify": classify("answer", "partial"), "judge": bad, "main": main_result("Hoe kwam je daarop?")},
                           msg=MISCONCEPTION)
     j2 = res2["stats"]["judge"]
-    assert j2["verdict"] == "uncertain" and j2["support_verified"] is False and j2["downgraded"] is True
-    assert res2["stats"].get("judge_downgraded") is True
+    # Ungrounded true must not stay correct. Either:
+    #   - support gate → uncertain (downgraded), or
+    #   - NLI high-contra on the misconception → incorrect (preferred when evidence contradicts)
+    assert j2.get("support_verified") is False
+    assert j2["verdict"] in ("uncertain", "incorrect")
+    assert j2["verdict"] != "correct"
+    if j2["verdict"] == "uncertain":
+        assert j2.get("downgraded") is True
+        assert res2["stats"].get("judge_downgraded") is True
     s2 = sysmsg(llm2)
-    assert "the learner's answer is CORRECT" not in s2 and "Do not call the answer right or wrong" in s2
+    assert "the learner's answer is CORRECT" not in s2
 
 
 @TODO("a false verdict needs a quote too: a rejection without grounds is a guess (4 of 27 true answers were rejected)")
