@@ -1,47 +1,81 @@
-# Socratic Offline Tutor
+# Socratic Tutor (monorepo)
 
-**Local-first personal learning coach** — not a chatbot that answers for you.
+Local-first **learning coach** plus a **shared RAG + verify layer** and an **HTTP agent gateway**.
 
-Python owns the persistent learner model; a local LLM (e.g. Ollama) handles pedagogical wording under policy constraints.
+This repository is a **monorepo** while the stack stabilises. The long-term plan is **three separate GitHub repositories** so others can reuse retrieval/verify or the gateway without the tutor.
 
-> What is the learner trying to learn? What can they retrieve, explain, apply, and transfer — and which misconceptions remain?
+| Package (today) | Future repo | Role |
+|-----------------|-------------|------|
+| [`packages/rag_engine`](packages/rag_engine/) | `rag-engine` | Document retrieval + claim verification (NLI, evidence bag) |
+| [`packages/llm_gateway`](packages/llm_gateway/) | `llm-gateway` | HTTP front door, auth, agent registry |
+| [`packages/tutor_app`](packages/tutor_app/) | `tutor` / `socratic-tutor` | Socratic pedagogy, learner state, sim |
 
-## Features
+**Dependency direction (never reverse):**
 
-- Socratic questioning with policy-driven activities and open gap tracking
-- Per-concept mastery dimensions and FSRS-inspired review
-- Multi-user web gateway (login, isolated state)
-- Optional **evidence** from private notes (`knowledge/docs`) and Wikipedia (offline-safe)
-- Subject rename and safeguards against silent topic splits mid-session
+```text
+tutor_app  ->  rag_engine
+llm_gateway  ->  rag_engine
+tutor_app  ->  llm_gateway   (HTTP / registration only)
+rag_engine  ->  (nothing in this repo)
+```
+
+## Quick start (developers)
+
+```bash
+cd /path/to/socratic-tutor
+python -m venv .venv
+source .venv/bin/activate
+pip install -e packages/rag_engine
+pip install -e packages/llm_gateway
+pip install -e packages/tutor_app
+pip install -e "packages/rag_engine[nli,rerank]"
+uvicorn gateway.app:app --host 127.0.0.1 --port 8790
+```
+
+Do **not** expose Ollama on the public internet.
+
+### Standalone rag-engine only
+
+```bash
+pip install -e packages/rag_engine
+python -c "from knowledge.api import retrieve; from verify.api import check_claim; print('ok')"
+```
+
+See [packages/rag_engine/README.md](packages/rag_engine/README.md).
+
+## Layout
+
+```text
+packages/
+  rag_engine/     # knowledge + verify + llm_client
+  llm_gateway/    # gateway + agentkit + auth
+  tutor_app/      # core, policy, sim, prompts
+docs/             # system-wide docs
+deploy/           # host/systemd for gateway
+tests/            # shared pytest (boundaries enforced)
+data/             # local user state (gitignored)
+web/              # UI (gateway; may move under llm_gateway later)
+```
 
 ## Documentation
 
 | Doc | Contents |
 |-----|----------|
-| [docs/VISION.md](docs/VISION.md) | Goals and non-goals |
+| [packages/rag_engine/README.md](packages/rag_engine/README.md) | RAG + verify API |
+| [packages/llm_gateway/README.md](packages/llm_gateway/README.md) | HTTP + agents |
+| [packages/tutor_app/README.md](packages/tutor_app/README.md) | Pedagogy agent |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Shipped vs next |
-| [docs/USAGE.md](docs/USAGE.md) | Web and CLI usage |
-| [docs/PUBLIC_ACCESS.md](docs/PUBLIC_ACCESS.md) | HTTPS / VPN access for remote learners (generic) |
+| [docs/USAGE.md](docs/USAGE.md) | Usage |
+| [docs/PUBLIC_ACCESS.md](docs/PUBLIC_ACCESS.md) | Remote access |
 
-## Quick start (developer)
+## Tests (smoke)
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt   # if present
-# Configure Ollama and model name in your environment / tutor settings
-python -m uvicorn gateway.app:app --host 127.0.0.1 --port 8790
+pytest tests/test_package_split.py tests/test_agent_registry.py \
+       tests/test_sparse_store.py tests/test_evidence_bag.py \
+       tests/test_confront_discipline.py -q
 ```
-
-Create users with `python tools/create_user.py <name>`.
-Do **not** expose Ollama on the public internet.
 
 ## Privacy
 
-- `data/`, `.env`, and private `knowledge/docs/` content are gitignored.
-- Do not commit secrets, real tunnel hostnames, or learner transcripts.
-
-## License
-
-See the repository license file if present; otherwise treat as private until one is added.
+Learner state under `data/` stays on your machine.
