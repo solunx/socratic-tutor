@@ -1,5 +1,5 @@
 """
-Stable retrieval API — usable by the tutor and by other agents.
+Shared knowledge retrieval API (agent-agnostic).
 
 Neon #12: this module is the **only** recommended import surface for
 retrieval. Do not import ``knowledge.local_docs`` / ``dense`` / ``hybrid``
@@ -37,10 +37,23 @@ from __future__ import annotations
 
 from typing import Any
 
-from knowledge.verify import evidence_for, format_evidence_for_prompt
+from knowledge.verify import evidence_for as _evidence_for, format_evidence_for_prompt
 
-# Re-export under neutral names so non-tutor agents don't look "tutor-y"
-retrieve = evidence_for
+
+def retrieve(
+    claim: str,
+    *args: Any,
+    top_k: int | None = None,
+    max_snippets: int | None = None,
+    **kwargs: Any,
+) -> dict[str, Any]:
+    """Agent-facing retrieval. ``top_k`` is an alias for ``max_snippets``."""
+    ms = max_snippets if max_snippets is not None else (top_k if top_k is not None else 2)
+    return _evidence_for(claim, *args, max_snippets=ms, **kwargs)
+
+
+# Same callable surface under the historical name
+evidence_for = retrieve
 format_for_prompt = format_evidence_for_prompt
 
 __all__ = [
@@ -53,6 +66,9 @@ __all__ = [
     "multi_query_search",
     "expand_claim_queries",
     "rrf_fuse",
+    "retrieve_local",
+    "rebuild_indexes",
+    "index_stats",
 ]
 
 
@@ -93,10 +109,52 @@ def retrieve_local(
     path_boosts: list[str] | None = None,
 ) -> dict[str, Any]:
     """Local-docs only (offline-safe). Same pack shape as retrieve()."""
-    return evidence_for(
+    return retrieve(
         query,
         max_snippets=limit,
         use_wiki=False,
         use_local=True,
         path_boosts=path_boosts,
     )
+
+
+def rebuild_indexes(*, sparse: bool = True, dense: bool = True) -> dict[str, Any]:
+    """
+    Rebuild persistent sparse (FTS5) and/or in-memory dense indexes.
+
+    Agent-agnostic ingest entrypoint. Safe to call after docs change under
+    ``TUTOR_KNOWLEDGE_DIR``.
+    """
+    out: dict[str, Any] = {"sparse": None, "dense": None}
+    if sparse:
+        try:
+            from knowledge import sparse_store
+            out["sparse"] = sparse_store.rebuild_index()
+        except Exception as ex:
+            out["sparse_error"] = str(ex)
+    if dense:
+        try:
+            from knowledge import dense as D
+            out["dense"] = D.rebuild_index_from_local()
+        except Exception as ex:
+            out["dense_error"] = str(ex)
+    return out
+
+
+def index_stats() -> dict[str, Any]:
+    """Sparse + dense readiness for ops / multi-agent health checks."""
+    out: dict[str, Any] = {}
+    try:
+        from knowledge import sparse_store
+        out["sparse"] = sparse_store.stats()
+        out["sparse_ready"] = sparse_store.index_ready()
+        out["sparse_enabled"] = sparse_store.enabled()
+    except Exception as ex:
+        out["sparse_error"] = str(ex)
+    try:
+        from knowledge import dense as D
+        out["dense_enabled"] = D.enabled()
+        out["dense_available"] = D.available()
+    except Exception as ex:
+        out["dense_error"] = str(ex)
+    return out

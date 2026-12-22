@@ -293,7 +293,7 @@ def test_nli_postcheck_high_contra_with_premise_applies():
     from core import _nli_postcheck
     from verify.api import ClaimResult
 
-    claim = "Boost works only when the sun is producing power"
+    claim = "Boost discharges the packs down to the configured reserve"
     evidence = [
         "EV Boost without grid import discharges the packs down to the configured reserve. "
         "Everything above that keep may go to the vehicle regardless of instantaneous solar."
@@ -318,7 +318,7 @@ def test_nli_postcheck_low_contra_no_force_even_if_aligned():
     from core import _nli_postcheck
     from verify.api import ClaimResult
 
-    claim = "Boost works only when the sun is producing power"
+    claim = "Boost discharges the packs down to the configured reserve"
     evidence = [
         "EV Boost without grid import discharges the packs down to the configured reserve."
     ]

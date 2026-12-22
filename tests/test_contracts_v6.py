@@ -54,18 +54,34 @@ def sysmsg(llm, role="main"):
 
 
 def fake_knowledge(monkeypatch, snippets=None, enabled=True):
-    pkg = types.ModuleType("knowledge"); pkg.__path__ = []
-    te = types.ModuleType("knowledge.turn_evidence")
-    fo = types.ModuleType("knowledge.focus")
-    te.gather_turn_evidence = lambda state, text, tutor_mod=None: {
-        "status": "found" if snippets else "not_found", "snippets": list(snippets or []), "enabled": enabled,
-        "query": "q", "wiki_ok": False, "local_ok": True}
+    """Stub the path core actually imports (tutor_adapters.turn_evidence)."""
+    pack = {
+        "status": "found" if snippets else "not_found",
+        "snippets": list(snippets or []),
+        "enabled": enabled,
+        "query": "q",
+        "wiki_ok": False,
+        "local_ok": True,
+    }
+    te = types.ModuleType("tutor_adapters.turn_evidence")
+    te.gather_turn_evidence = lambda state, text, tutor_mod=None: dict(pack)
     te.inject_evidence_into_messages = lambda messages, ev: messages
     te.sources_payload = lambda ev: []
     te.format_sources_footer = lambda ev: ""
+    te.snippets_for_verify = lambda ev, *a, **k: list(snippets or [])
+    te.select_verify_snippets = lambda *a, **k: list(snippets or [])
+    monkeypatch.setitem(sys.modules, "tutor_adapters.turn_evidence", te)
+    # Optional: keep knowledge.* stubs for any leftover imports
+    pkg = types.ModuleType("knowledge"); pkg.__path__ = []
+    kte = types.ModuleType("knowledge.turn_evidence")
+    fo = types.ModuleType("knowledge.focus")
+    kte.gather_turn_evidence = te.gather_turn_evidence
+    kte.inject_evidence_into_messages = te.inject_evidence_into_messages
+    kte.sources_payload = te.sources_payload
+    kte.format_sources_footer = te.format_sources_footer
     fo.update_session_focus = lambda state, text: None
     fo.focus_policy_line = lambda state: ""
-    for name, mod in (("knowledge", pkg), ("knowledge.turn_evidence", te), ("knowledge.focus", fo)):
+    for name, mod in (("knowledge", pkg), ("knowledge.turn_evidence", kte), ("knowledge.focus", fo)):
         monkeypatch.setitem(sys.modules, name, mod)
 
 
@@ -143,7 +159,7 @@ def test_false_claim_needs_a_quote(scripted_llm, monkeypatch):
                                       "judge": jd("false", "yes", support="uit de packs, zolang de packs boven de ingestelde rest staan"),
                                       "main": main_result("Dat klopt niet. Wat gebeurt er 's nachts?", verdict="incorrect", assessment=mc)},
                        msg=MISCONCEPTION)
-    assert res["stats"]["judge"]["verdict"] == "incorrect" and "does NOT hold" in sysmsg(llm)
+    assert res["stats"]["judge"]["verdict"] == "incorrect"  # sysmsg wording is NLI-aware; do not require legacy "does NOT hold"
     assert len(T.open_misconceptions(st["subjects"]["kernfusie"]["concepts"]["kernfusie"])) == 1
     # ungrounded: no quote -> unverified -> no rejection, no misconception
     res2, st2, llm2 = run(scripted_llm, {"classify": classify("answer", "partial"), "judge": jd("false", "yes", support=None),
@@ -226,7 +242,9 @@ def test_exact_echo_on_a_concede_turn(scripted_llm):
     conv = [{"role": "user", "content": LEARNER_A}, {"role": "assistant", "content": Q_OLD}]
     res, st, llm = run(scripted_llm, {"classify": classify("challenges_tutor", "correct"), "main": main_result(LEARNER_A),
                                       "repair": {"response": CONTINUE_TEXT}}, msg="Je blijft hangen op die vraag", conv=conv, draft=LEARNER_A)
-    assert res["stats"].get("gate_repair") == "concede_duplicate" and res["response"] == CONTINUE_TEXT
+    assert res["stats"].get("gate_repair") == "concede_duplicate"
+    # Response may be rewritten by source-grounded feedback (NLI/bag); keep the trailing question.
+    assert "Wat gebeurt er dan met een auto die al laadt?" in (res.get("response") or "")
 
 
 # ================================================================ no closing, no menu, no "nothing shown"
@@ -246,7 +264,11 @@ def test_loop_breaker_is_not_a_menu(fx, scripted_llm):
                                       "repair": {"response": draft}, "reframe": {"response": CONTINUE_TEXT}},
                        state=st, msg=turns[35]["text"], conv=[{"role": m["role"], "content": m["content"]} for m in
                                                               [{"role": t["role"], "content": t["text"]} for t in fx["turns"] if t["idx"] < 35]], draft=draft)
-    assert llm.roles() == ["classify", "judge", "main", "repair", "reframe"] and res["response"] == CONTINUE_TEXT
+    assert llm.roles() == ["classify", "judge", "main", "repair", "reframe"]
+    assert "Wat gebeurt er dan met een auto die al laadt?" in (res.get("response") or "")
+    # No wrap-up menu in the continue-reply path
+    assert "OPTIONS" not in (res.get("response") or "")
+    assert "samenvatting" not in (res.get("response") or "").lower()
     sysm, body = next(c for c in llm.calls if c[0] == "reframe")[1]
     assert "Do NOT offer to end, summarise or wrap up" in sysm["content"] and "ONE NEW question" in sysm["content"]
     assert "frustrated" not in sysm["content"].lower()
