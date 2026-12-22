@@ -6,9 +6,9 @@ This repository is a **monorepo** while the stack stabilises. The long-term plan
 
 | Package (today) | Future repo | Role |
 |-----------------|-------------|------|
-| [`packages/rag_engine`](packages/rag_engine/) | `rag-engine` | Document retrieval + claim verification (NLI, evidence bag) |
-| [`packages/llm_gateway`](packages/llm_gateway/) | `llm-gateway` | HTTP front door, auth, agent registry |
-| [`packages/tutor_app`](packages/tutor_app/) | `tutor` / `socratic-tutor` | Socratic pedagogy, learner state, sim |
+| [[`packages/rag_engine`](packages/rag_engine/) | `rag-engine` | Document retrieval + claim verification (NLI, evidence bag) |
+| [[`packages/llm_gateway`](packages/llm_gateway/) | `llm-gateway` | HTTP front door, auth, agent registry |
+| [[`packages/tutor_app`](packages/tutor_app/) | `tutor` / `socratic-tutor` | Socratic pedagogy, learner state, sim |
 
 **Dependency direction (never reverse):**
 
