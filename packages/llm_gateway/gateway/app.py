@@ -59,7 +59,7 @@ except Exception as _e:
     debug_events = None  # type: ignore
     print('[gateway] debug_events import failed:', _e)
 
-WEB_DIR = ROOT / "web"
+WEB_DIR = Path(__file__).resolve().parents[1] / "web"  # packages/llm_gateway/web
 CONV_FILE = ROOT / "web_conversation.json"
 DEFAULT_SESSION = "default"
 MAX_CONV_MESSAGES = 200
