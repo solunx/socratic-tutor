@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+import os
 from collections import defaultdict
 from typing import Any, Generator, Optional
 
@@ -772,7 +773,14 @@ def knowledge_doc(request: Request, path: str = ""):
     rel = (path or "").replace("\\", "/").lstrip("/")
     if not rel or ".." in rel.split("/") or rel.startswith("/"):
         raise HTTPException(400, "invalid path")
-    base = (ROOT / "knowledge" / "docs").resolve()
+    # Docs: TUTOR_KNOWLEDGE_DIR or packages/rag_engine/knowledge/docs
+    _kdir = os.environ.get("TUTOR_KNOWLEDGE_DIR", "").strip()
+    if _kdir:
+        base = Path(_kdir).expanduser().resolve()
+    else:
+        base = (ROOT / "packages" / "rag_engine" / "knowledge" / "docs").resolve()
+        if not base.is_dir():
+            base = (ROOT / "knowledge" / "docs").resolve()  # legacy
     target = (base / rel).resolve()
     try:
         target.relative_to(base)
