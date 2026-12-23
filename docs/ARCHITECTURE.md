@@ -1,92 +1,129 @@
 # Architecture
 
-High-level shape of the tutor. Implementation details live in code (`core.py`, `tutor.py`, `policy.py`, `knowledge/`).
+High-level shape of the system. This repository is a **monorepo** with three installable packages. Long-term they become separate GitHub repositories.
 
-## Responsibilities
+| Package (path) | Future repo | Responsibility |
+|----------------|-------------|----------------|
+| `packages/rag_engine` | `rag-engine` | Document retrieval + claim verification |
+| `packages/llm_gateway` | `llm-gateway` | HTTP front door, auth, agent registry |
+| `packages/tutor_app` | `tutor` / `socratic-tutor` | Socratic pedagogy, learner state, sim |
+
+**Dependency direction (never reverse):**
+
+```text
+tutor_app   -->  rag_engine
+llm_gateway -->  rag_engine
+tutor_app   -->  llm_gateway   (HTTP / registration only)
+rag_engine  -->  (nothing else in this monorepo)
+```
+
+## Layers
 
 | Layer | Owns |
 |-------|------|
-| **Python** | Learner state, subjects/concepts, policy (next activity), gates, FSRS-like scheduling, evidence retrieval, message persistence |
-| **LLM** | Wording of questions and feedback within policy constraints; JSON assessment fields |
-| **Gateway** | Auth, multi-user isolation, web UI, streaming |
+| **rag-engine** | Indexing, hybrid retrieve, NLI verify, evidence bag, shared `llm_client` |
+| **llm-gateway** | Auth, multi-user isolation, FastAPI routes, agent registry (`agentkit`) |
+| **tutor-app** | Policy, open gaps, FSRS-like scheduling, Socratic moves, sim, prompts |
+| **LLM (Ollama)** | Wording of questions/feedback within policy; JSON assessment fields |
 
-The model **formulates**; Python **enforces** boundaries (one open pedagogical gap, no silent topic hijack, sources only from retrieval).
+The model **formulates**; Python **enforces** boundaries (one open pedagogical gap, no silent topic hijack, claims grounded when evidence exists).
 
-## Session flow
+## Package diagram
 
-1. Learner message (web or CLI).
-2. Optional same-turn intent / correctness signals (and optional judge call).
-3. Policy suggests activity (probe type, scaffold, rotate, reframe, …).
-4. Optional **evidence pack** from local notes + Wikipedia (best-effort).
-5. Main model turn with system prompt + policy + evidence.
-6. Pre-send gates (repeat / leak / repair heuristics) where configured.
-7. Persist assessment, open threads, and optional `sources` on the assistant message.
+```text
++----------+       +----------------+       +---------------+
+|  web/    |------>|  llm-gateway   |------>|  tutor-app    |
+|  (UI)    |       |  gateway/auth  |       |  core/policy  |
++----------+       |  agentkit      |       |  adapters     |
+                   +-------+--------+       +-------+-------+
+                           |                        |
+                           v                        v
+                   +--------------------------------------+
+                   |  rag-engine                          |
+                   |  knowledge.api (retrieve)            |
+                   |  verify.api (check_claim, reconcile) |
+                   |  llm_client (non-stream Ollama)      |
+                   +--------------------------------------+
+```
+
+## Public APIs (shared)
+
+```python
+from knowledge.api import retrieve, rebuild_indexes, index_stats
+from verify.api import check_claim, reconcile_llm_claim
+from llm_client import chat, chat_json
+```
+
+- **`retrieve(query, top_k=...)`** — evidence pack (`status`, `snippets`, ...).
+- **`check_claim` / `reconcile_llm_claim`** — production claim path (NLI + optional evidence bag).
+- Tutor session glue is **not** part of rag-engine: use `tutor_adapters.turn_evidence` and `tutor_adapters.focus`.
+
+## Session flow (tutor)
+
+1. Learner message (web or CLI) via gateway.
+2. Optional classify / judge (support quote + NLI postcheck).
+3. Policy suggests activity (probe type, scaffold, reframe, ...).
+4. Evidence pack via `tutor_adapters` -> `knowledge.api.retrieve`.
+5. Main model turn with system prompt + policy + evidence discipline tail.
+6. Pre-send gates (repeat / leak / repair) where configured.
+7. Persist assessment, open threads, optional `sources` footer.
 
 ## Gap card and learner signals
 
 An open thread may carry a **gap card**: learning *plan*, not a certificate of truth.
 
 - Status values include `model_only`, `source_backed`, `disputed`, `human_checked`.
-- Only Python (or a future verifier), not the LLM, should promote status to source-backed.
-- Learner signals (`correct`, `partial`, `stuck`, `challenges_tutor`, …) steer the *next* policy turn.
+- Only Python (or verifier), not the LLM, promotes status to source-backed.
+- Learner signals (`correct`, `partial`, `stuck`, `challenges_tutor`, ...) steer the next policy turn.
 
-Pedagogy can advance while a gap remains `model_only` (learning progress ≠ verified fact).
+Pedagogy can advance while a gap remains `model_only`.
 
-## Evidence / retrieval (separate capability)
+## Evidence / retrieval
 
-Package: `knowledge/` — **not** tutor-only. Other agents should use the same module.
+| Surface | Package | Who uses it |
+|---------|---------|-------------|
+| `knowledge.api.retrieve` | rag-engine | Any agent |
+| `knowledge.api.retrieve_local` | rag-engine | Offline / local-only |
+| `verify.api.check_claim` | rag-engine | Any agent |
+| `tutor_adapters.turn_evidence` | tutor-app | Tutor only |
+| `tutor_adapters.focus` | tutor-app | Tutor only |
 
-| Surface | Who uses it |
-|---------|-------------|
-| `knowledge.api.retrieve(query)` | Any agent: grounded snippets |
-| `knowledge.api.retrieve_local(query)` | Offline / local-only |
-| `knowledge.turn_evidence.gather_turn_evidence(...)` | **Tutor only** (session → query + UI footer) |
-| `knowledge.focus` | **Tutor only** (learner focus phrase) |
+- **Local:** docs under `TUTOR_KNOWLEDGE_DIR` (or package knowledge docs); sparse FTS5 + dense + RRF hybrid.
+- **Wikipedia:** optional; failures do not break the turn.
+- **No domain hardcoding** in rag-engine ranking (no tutor-phrase structural bonuses).
 
-- **Local:** search over `knowledge/docs/` (or `TUTOR_KNOWLEDGE_DIR`); section-oriented **parent-child** chunks (child for rank, optional parent expand for context). Sparse = FTS5/BM25; dense = embeddings; hybrid = RRF.
-- **Wikipedia:** optional; failures set `wiki_ok=False` and do not break the turn.
-- **Offline:** local-only or empty pack; caller continues without sources.
-- **Contract:** see `knowledge/README.md`. Backends may later use BM25/embeddings **behind** `api.retrieve` without changing agents.
-- **Attribution:** Python-owned `sources` on the API message; model does not invent URLs.
+## Rules
 
-## Capability modules (plug-in view)
+1. **rag-engine** has no Socratic policy, no learner state, no gateway imports.
+2. **verify** has no pedagogy — only claim vs evidence.
+3. **llm-gateway** has no domain lessons; it routes users and registers agents.
+4. **tutor-app** may call retrieve/verify; rag-engine must not import `core` / `policy` / `tutor`.
+5. New agents: install `rag-engine` (+ optional `llm-gateway`); register via `agentkit`.
 
-| Module | Role | Consumers |
-|--------|------|-----------|
-| `knowledge/` | Retrieval + evidence packs | Tutor, future agents |
-| `gateway/` | Auth, HTTP API, multi-user | Web UI, clients |
-| `web/` | Browser UI | Humans |
-| `core` / `policy` / `tutor` | Socratic loop, gates, state | Tutor product only |
-| `sim/` | Behaviour lab / student agents | Evaluation |
-
-Shared infrastructure (retrieval, gateway) should stay free of tutor pedagogy so new agents can attach without forking the stack.
-
-## Subjects
-
-- Created via natural language or `/new <title>`.
-- After create, the learner can **rename** (`het onderwerp is EMS`, `/rename EMS`) before or while setting a goal.
-- Mid-session, opening a *related* mode (e.g. EV Boost under EMS) should **not** silently create a new subject; prefer staying on the current subject unless the learner explicitly asks for a new one (`/new`, “nieuw onderwerp”, …).
-- Future work: lobby-side **subject choice** when the model proposes switch/new (match existing subjects, ask the learner).
+Boundary tests: `tests/test_package_split.py` (includes `test_rag_engine_has_no_tutor_imports`).
 
 ## Multi-user
 
 - Gateway auth; state under `data/users/<id>/` (gitignored).
-- Never expose Ollama to the public internet; only the gateway (behind HTTPS/VPN) should be reachable by learners.
+- Never expose Ollama publicly; only the gateway (HTTPS/VPN) should be reachable by learners.
 
-## Observability
+## Install (monorepo)
 
-- Per-user events and metrics tools under `tools/` (e.g. `tail_events`, cache probes).
-- Contract tests under `tests/` guard policy and evidence behaviour without requiring a live GPU.
+```bash
+pip install -e packages/rag_engine
+pip install -e packages/llm_gateway
+pip install -e packages/tutor_app
+uvicorn gateway.app:app --host 127.0.0.1 --port 8790
+```
 
-## Focus mode and subject choice (incremental)
+See package READMEs under `packages/*/README.md` and root `README.md`.
 
-- **Focus mode:** if the learner names a mode (e.g. Eco, EV Boost), `active_session.focus_mode` is set. Policy appends a FOCUS MODE line so the model stays on that mode’s rules.
-- **Subject choice:** when the model proposes `new_subject` mid-session without an explicit `/new`, the tutor asks stay / switch to match / create new (with optional parent link) instead of deciding silently.
-- Local evidence prefers paths matching the current subject/mode tokens; `archive/` folders under `knowledge/docs` are skipped.
+## Future split
 
+When stable:
 
-## Multi-agent packages (Neon #12)
+1. Publish **rag-engine** as its own repo (first — highest reuse).
+2. Publish **llm-gateway** depending on rag-engine.
+3. Keep **tutor** as the pedagogy app depending on both.
 
-- `knowledge.api` / `verify.api` — shared LEGO blocks
-- `tutor_adapters/` — Socratic adapters only
-- `agents.protocol` — AgentProtocol + clients
+Until then this monorepo remains the single source of truth.
