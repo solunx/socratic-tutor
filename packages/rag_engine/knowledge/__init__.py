@@ -34,3 +34,4 @@ __all__ = [
     "format_for_prompt",
     "format_evidence_for_prompt",
 ]
+# Tutor-only session glue lives in tutor_adapters (turn_evidence, focus), not in this package.

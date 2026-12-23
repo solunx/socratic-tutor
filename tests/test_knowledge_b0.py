@@ -187,7 +187,7 @@ def test_split_respects_headings():
 
 
 def test_query_for_turn_prefers_learner_and_skips_bulky_gap():
-    from knowledge.turn_evidence import query_for_turn
+    from tutor_adapters.turn_evidence import query_for_turn
     state = {
         "active_session": {
             "subject_id": "ems",

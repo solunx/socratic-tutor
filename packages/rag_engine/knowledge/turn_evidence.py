@@ -1,5 +1,11 @@
-"""Shim — moved to ``tutor_adapters.turn_evidence`` (Neon #12)."""
+"""Turn-evidence glue is tutor-specific — not part of rag-engine.
+
+Import from ``tutor_adapters.turn_evidence`` instead.
+This module remains only so old paths fail with a clear error.
+"""
 from __future__ import annotations
-from tutor_adapters.turn_evidence import *  # noqa: F403
-from tutor_adapters import turn_evidence as _te
-__all__ = [n for n in dir(_te) if not n.startswith("_")]
+
+raise ImportError(
+    "knowledge.turn_evidence moved to tutor_adapters.turn_evidence "
+    "(tutor-only; not part of shared rag-engine)"
+)

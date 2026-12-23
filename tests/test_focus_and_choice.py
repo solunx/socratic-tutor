@@ -1,5 +1,5 @@
 """Focus + path boosts — domain-agnostic (no fixed eco/boost tables)."""
-from knowledge.focus import detect_focus_mode, path_boost_tokens, focus_policy_line, update_session_focus
+from tutor_adapters.focus import detect_focus_mode, path_boost_tokens, focus_policy_line, update_session_focus
 from knowledge.local_docs import search_local
 
 
@@ -46,14 +46,14 @@ def test_search_skips_nothing_smoke():
 
 
 def test_detect_focus_from_this_is_mode_claim():
-    from knowledge.focus import detect_focus_mode
+    from tutor_adapters.focus import detect_focus_mode
     m = detect_focus_mode("Dit is EV Boost, geen Eco: er is geen 6A-startdrempel")
     assert m is not None
     assert "boost" in m["id"] or "Boost" in m["label"]
 
 
 def test_focus_content_tokens_exclude_claim_bag():
-    from knowledge.focus import focus_content_tokens
+    from tutor_adapters.focus import focus_content_tokens
     st = {"active_session": {"subject_id": "ems", "focus_mode": {"id": "ev_boost", "label": "EV Boost"}}}
     # Claim words like "zonneproductie" must NOT become focus tokens
     toks = focus_content_tokens(st, "EV Boost kan alleen als er zonneproductie is")

@@ -1,5 +1,10 @@
-"""Shim — moved to ``tutor_adapters.focus`` (Neon #12)."""
+"""Session focus is tutor-specific — not part of rag-engine.
+
+Import from ``tutor_adapters.focus`` instead.
+"""
 from __future__ import annotations
-from tutor_adapters.focus import *  # noqa: F403
-from tutor_adapters import focus as _focus
-__all__ = [n for n in dir(_focus) if not n.startswith("_")]
+
+raise ImportError(
+    "knowledge.focus moved to tutor_adapters.focus "
+    "(tutor-only; not part of shared rag-engine)"
+)

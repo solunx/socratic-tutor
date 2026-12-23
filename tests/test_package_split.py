@@ -57,8 +57,8 @@ def test_tutor_adapters_importable():
 
 
 def test_knowledge_shims_still_work():
-    from knowledge.focus import detect_focus_mode
-    from knowledge.turn_evidence import evidence_enabled
+    from tutor_adapters.focus import detect_focus_mode
+    from tutor_adapters.turn_evidence import evidence_enabled
     assert callable(detect_focus_mode)
     assert callable(evidence_enabled)
 
@@ -74,3 +74,21 @@ def test_knowledge_api_surface():
     from knowledge import api
     for name in ("retrieve", "hybrid_search", "rrf_fuse", "multi_query_search"):
         assert hasattr(api, name), name
+
+def test_rag_engine_has_no_tutor_imports():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "packages" / "rag_engine"
+    banned = ("from tutor_adapters", "import tutor_adapters", "from tutor ", "import tutor", "from core ", "import core", "from gateway ", "import gateway", "from agentkit", "import agentkit")
+    bad = []
+    for py in root.rglob("*.py"):
+        if "docs" in py.parts:
+            continue
+        for i, line in enumerate(py.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+            s = line.strip()
+            if s.startswith("#") or "raise ImportError" in line or "moved to" in line:
+                continue
+            for b in banned:
+                if b in line:
+                    bad.append("%s:%d:%s" % (py, i, s))
+                    break
+    assert not bad, "coupling: " + " | ".join(bad[:30])

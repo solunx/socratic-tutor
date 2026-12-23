@@ -1,5 +1,5 @@
 """B1 — query building, inject, footer (no live network)."""
-from knowledge.turn_evidence import (
+from tutor_adapters.turn_evidence import (
     query_for_turn,
     query_for_verify,
     sources_payload,
@@ -71,7 +71,7 @@ def test_gather_respects_disable(monkeypatch):
 
 
 def test_sources_payload_dedupes_same_local_doc():
-    from knowledge.turn_evidence import sources_payload, format_sources_footer
+    from tutor_adapters.turn_evidence import sources_payload, format_sources_footer
     pack = {
         "status": "found",
         "snippets": [
@@ -127,7 +127,7 @@ def test_snippets_for_verify_prefers_verify_path():
 
 
 def test_select_verify_prefers_rerank_and_focus():
-    from knowledge.turn_evidence import select_verify_snippets
+    from tutor_adapters.turn_evidence import select_verify_snippets
     snips = [
         {"text": "Eco zon 6A start", "score": 9.0, "rerank_score": 0.1, "focus_hit": False},
         {"text": "Boost packs ontlaadt zonder import", "score": 5.0, "rerank_score": 8.5, "focus_hit": True},
@@ -139,7 +139,7 @@ def test_select_verify_prefers_rerank_and_focus():
 
 
 def test_select_verify_rerank_order_without_focus():
-    from knowledge.turn_evidence import select_verify_snippets
+    from tutor_adapters.turn_evidence import select_verify_snippets
     snips = [
         {"text": "low relevance passage about weather", "rerank_score": 0.2},
         {"text": "high relevance EV Boost without solar packs discharge", "rerank_score": 9.0},
@@ -151,7 +151,7 @@ def test_select_verify_rerank_order_without_focus():
 
 
 def test_snippets_for_verify_uses_verify_path():
-    from knowledge.turn_evidence import snippets_for_verify
+    from tutor_adapters.turn_evidence import snippets_for_verify
     pack = {
         "query_verify": "Boost packs reserve",
         "verify_snippets": [
@@ -165,7 +165,7 @@ def test_snippets_for_verify_uses_verify_path():
 
 
 def test_relative_decay_drops_weak_second():
-    from knowledge.turn_evidence import select_verify_snippets
+    from tutor_adapters.turn_evidence import select_verify_snippets
     snips = [
         {"text": "Boost packs discharge to car without solar import", "rerank_score": 0.92},
         {"text": "Eco intro solar 6A threshold unrelated noise", "rerank_score": 0.30},
@@ -181,7 +181,7 @@ def test_relative_decay_drops_weak_second():
 
 
 def test_relative_decay_keeps_close_scores():
-    from knowledge.turn_evidence import select_verify_snippets
+    from tutor_adapters.turn_evidence import select_verify_snippets
     snips = [
         {"text": "rule A main condition", "rerank_score": 0.90},
         {"text": "rule A exception clause", "rerank_score": 0.85},
