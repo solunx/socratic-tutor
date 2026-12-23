@@ -21,7 +21,7 @@ from datetime import datetime
 from pathlib import Path
 
 EVALS_DIR = Path(__file__).resolve().parent
-ROOT = EVALS_DIR.parent
+ROOT = EVALS_DIR.parents[2]  # packages/tutor_app/evals -> repo root
 CASES_DIR = EVALS_DIR / "cases"
 
 sys.path.insert(0, str(ROOT))
