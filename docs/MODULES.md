@@ -6,7 +6,7 @@ Long-term these map to three GitHub repos (`rag-engine`, `llm-gateway`, `tutor`)
 
 ```text
 +----------+       +----------------+       +---------------+
-|  web/    |------>|  llm-gateway   |------>|  tutor-app    |
+|  llm_gateway/web |-->|  llm-gateway   |------>|  tutor-app    |
 |  (UI)    |       |  gateway/auth  |       |  core/policy  |
 +----------+       |  agentkit      |       |  adapters/sim |
                    +-------+--------+       +-------+-------+

@@ -54,7 +54,7 @@ docs/             # system-wide docs
 deploy/           # host/systemd for gateway
 tests/            # shared pytest (boundaries enforced)
 data/             # local user state (gitignored)
-web/              # UI (gateway; may move under llm_gateway later)
+packages/llm_gateway/web/   # UI static (index.html)
 ```
 
 ## Documentation

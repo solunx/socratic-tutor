@@ -32,7 +32,7 @@ The model **formulates**; Python **enforces** boundaries (one open pedagogical g
 
 ```text
 +----------+       +----------------+       +---------------+
-|  web/    |------>|  llm-gateway   |------>|  tutor-app    |
+|  llm_gateway/web |-->|  llm-gateway   |------>|  tutor-app    |
 |  (UI)    |       |  gateway/auth  |       |  core/policy  |
 +----------+       |  agentkit      |       |  adapters     |
                    +-------+--------+       +-------+-------+
