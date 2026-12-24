@@ -6,6 +6,8 @@ Imported by tutor.py (re-exported for backward compatibility).
 """
 from __future__ import annotations
 
+import os
+
 import json
 import re
 from datetime import datetime
@@ -19,9 +21,13 @@ import requests
 BASE_DIR = Path(__file__).resolve().parents[2]  # packages/tutor_app -> repo root
 METRICS_DIR = BASE_DIR / "metrics"
 
-OLLAMA_HOST = "http://localhost:11434"
+OLLAMA_HOST = (os.environ.get("OLLAMA_HOST") or "http://localhost:11434").rstrip("/")
 MODEL_URL = f"{OLLAMA_HOST}/api/chat"
-MODEL_NAME = "qwen3.8:27b"
+MODEL_NAME = (
+    os.environ.get("TUTOR_MODEL")
+    or os.environ.get("OLLAMA_MODEL")
+    or "qwen3.8:27b"
+).strip()
 TEMPERATURE = 0.4
 REQUEST_TIMEOUT = 900
 THINK = False
