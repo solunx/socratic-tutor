@@ -30,7 +30,14 @@ MODEL_NAME = (
 ).strip()
 TEMPERATURE = 0.4
 REQUEST_TIMEOUT = 900
-THINK = False
+def _think_from_env():
+    raw = (os.environ.get("TUTOR_THINK") or os.environ.get("OLLAMA_THINK") or "0").strip().lower()
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off", ""):
+        return False
+    return raw  # e.g. "low" if Ollama supports string levels
+THINK = _think_from_env()
 STREAM = True
 # Phase A adds learner_signal + gap_card; 700 cut JSON mid-object (UI showed raw dump).
 MAX_OUTPUT_TOKENS = 1400
