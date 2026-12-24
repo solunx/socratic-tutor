@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]  # packages/llm_gateway -> monorepo root
 DATA_DIR = ROOT / "data"
 USERS_FILE = DATA_DIR / "users.json"
 SECRET_FILE = DATA_DIR / "session_secret.key"
