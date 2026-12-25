@@ -298,8 +298,9 @@ def ask_model(messages, stream=None, on_response_delta=None, live_print=None, th
         message = data.get("message") or {}
         content = message.get("content") or ""
         thinking_text = message.get("thinking") or ""
-        if not content:
-            content = thinking_text
+        if not content and thinking_text:
+            # Tutor policy: never promote CoT to the learner-facing answer
+            pass
         total_ns = data.get("total_duration") or 0
         prompt_ns = data.get("prompt_eval_duration") or 0
         eval_ns = data.get("eval_duration") or 0
@@ -414,7 +415,8 @@ def ask_model(messages, stream=None, on_response_delta=None, live_print=None, th
     content = "".join(full_content)
     thinking_text = "".join(thinking_parts)
     if not content and thinking_text:
-        content = thinking_text
+        # Tutor policy: never promote CoT to the learner-facing answer
+        pass
 
     elapsed = (datetime.now() - t0).total_seconds()
     total_s = (total_ns / 1e9) if total_ns else elapsed
