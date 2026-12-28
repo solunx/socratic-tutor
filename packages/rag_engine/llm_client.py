@@ -58,7 +58,7 @@ def message_text(data: dict[str, Any] | None) -> str:
     return strip_think_tags(text)
 
 
-def chat(
+def chat_ollama(
     messages: list[dict[str, str]],
     *,
     model: str | None = None,
@@ -145,9 +145,135 @@ def chat_json(
     return res
 
 
+
+# --- OpenAI-compatible (Strata, Ollama /v1, etc.) ---------------------------------
+
+def default_backend() -> str:
+    return (os.environ.get("TUTOR_BACKEND") or os.environ.get("LLM_BACKEND") or "ollama").strip().lower()
+
+
+def default_api_base() -> str:
+    raw = (os.environ.get("TUTOR_API_BASE") or os.environ.get("OPENAI_BASE_URL") or "").strip().rstrip("/")
+    if raw:
+        return raw
+    if default_backend() in ("openai", "strata"):
+        return "http://127.0.0.1:8081/v1"
+    return default_host() + "/v1"
+
+
+def chat_openai(
+    messages: list[dict[str, str]],
+    *,
+    model: str | None = None,
+    temperature: float = 0.4,
+    think: bool = False,
+    num_predict: int | None = None,
+    timeout: float = 900.0,
+    api_base: str | None = None,
+) -> tuple[str, dict]:
+    """Non-stream OpenAI /v1/chat/completions (Strata). Never promote reasoning to content."""
+    import time
+    import requests
+
+    base = (api_base or default_api_base()).rstrip("/")
+    model_name = (model or default_model()).strip()
+    url = f"{base}/chat/completions"
+    max_tokens = int(num_predict) if num_predict else 1400
+    body: dict = {
+        "model": model_name,
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+        "stream": False,
+    }
+    # Best-effort disable reasoning/CoT on Strata / Qwen-style servers
+    if not think:
+        body["reasoning_effort"] = "none"
+        body["chat_template_kwargs"] = {"enable_thinking": False}
+
+    t0 = time.perf_counter()
+    r = requests.post(url, json=body, timeout=timeout)
+    r.raise_for_status()
+    data = r.json()
+    elapsed = time.perf_counter() - t0
+
+    choice = (data.get("choices") or [{}])[0]
+    msg = choice.get("message") or {}
+    content = (msg.get("content") or "").strip()
+    reasoning = (msg.get("reasoning_content") or msg.get("reasoning") or msg.get("thinking") or "")
+    reasoning = str(reasoning).strip()
+    # Tutor policy: never use reasoning as the answer
+    text = strip_think_tags(content)
+
+    usage = data.get("usage") or {}
+    timings = data.get("timings") or {}
+    stats = {
+        "model": data.get("model") or model_name,
+        "backend": "openai",
+        "think_requested": bool(think),
+        "thinking_returned": bool(reasoning),
+        "thinking_chars": len(reasoning),
+        "eval_count": usage.get("completion_tokens"),
+        "prompt_eval_count": usage.get("prompt_tokens"),
+        "total_s": round(elapsed, 3),
+        "ttft_s": None,
+        "out_tok_per_s": None,
+        "done_reason": choice.get("finish_reason"),
+        "streamed": False,
+        "prompt_ms": timings.get("prompt_ms"),
+        "predicted_ms": timings.get("predicted_ms"),
+        "predicted_per_second": timings.get("predicted_per_second"),
+    }
+    if stats["eval_count"] and timings.get("predicted_ms"):
+        try:
+            stats["out_tok_per_s"] = round(
+                float(stats["eval_count"]) / (float(timings["predicted_ms"]) / 1000.0), 1
+            )
+        except Exception:
+            pass
+    if timings.get("prompt_ms") is not None:
+        try:
+            stats["ttft_s"] = round(float(timings["prompt_ms"]) / 1000.0, 3)
+        except Exception:
+            pass
+    return text, stats
+
+
+def chat(
+    messages: list[dict[str, str]],
+    *,
+    model: str | None = None,
+    temperature: float = 0.4,
+    think: bool = False,
+    num_predict: int | None = None,
+    timeout: float = 900.0,
+    **kwargs,
+):
+    """Dispatch ollama vs openai from TUTOR_BACKEND."""
+    backend = default_backend()
+    if backend in ("openai", "strata"):
+        return chat_openai(
+            messages,
+            model=model,
+            temperature=temperature,
+            think=think,
+            num_predict=num_predict,
+            timeout=timeout,
+            api_base=kwargs.get("api_base"),
+        )
+    # existing ollama path — call original body if we renamed
+    return chat_ollama(
+        messages,
+        model=model,
+        temperature=temperature,
+        think=think,
+        num_predict=num_predict,
+        timeout=timeout,
+    )
+
 __all__ = [
     "ollama_host",
-    "default_model",
+    "default_model", "default_backend", "default_api_base", "chat_openai", "chat_ollama",
     "strip_think_tags",
     "message_text",
     "chat",

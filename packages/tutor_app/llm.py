@@ -245,6 +245,72 @@ def extract_partial_routing_action(buffer):
 
 
 
+
+def _inference_backend() -> str:
+    return (os.environ.get("TUTOR_BACKEND") or os.environ.get("LLM_BACKEND") or "ollama").strip().lower()
+
+
+def _api_base() -> str:
+    raw = (os.environ.get("TUTOR_API_BASE") or os.environ.get("OPENAI_BASE_URL") or "").strip().rstrip("/")
+    if raw:
+        return raw
+    if _inference_backend() in ("openai", "strata"):
+        return "http://127.0.0.1:8081/v1"
+    return OLLAMA_HOST.rstrip("/") + "/v1"
+
+
+def _ask_model_openai(messages, *, think_val, num_predict, temperature=None):
+    """Non-stream OpenAI/Strata chat. Completions only; never use reasoning as content."""
+    import time
+    temp = TEMPERATURE if temperature is None else temperature
+    model_name = MODEL_NAME
+    base = _api_base()
+    url = f"{base}/chat/completions"
+    max_tokens = int(num_predict) if num_predict else MAX_OUTPUT_TOKENS
+    body = {
+        "model": model_name,
+        "messages": messages,
+        "temperature": temp,
+        "max_tokens": max_tokens,
+        "stream": False,
+    }
+    if not think_val:
+        body["reasoning_effort"] = "none"
+        body["chat_template_kwargs"] = {"enable_thinking": False}
+    t0 = time.perf_counter()
+    r = requests.post(url, json=body, timeout=REQUEST_TIMEOUT)
+    r.raise_for_status()
+    data = r.json()
+    elapsed = time.perf_counter() - t0
+    choice = (data.get("choices") or [{}])[0]
+    msg = choice.get("message") or {}
+    content = (msg.get("content") or "").strip()
+    reasoning = (msg.get("reasoning_content") or msg.get("reasoning") or msg.get("thinking") or "")
+    reasoning = str(reasoning).strip()
+    # Tutor policy: never promote reasoning/CoT to learner-facing answer
+    usage = data.get("usage") or {}
+    timings = data.get("timings") or {}
+    stats = {
+        "thinking_returned": bool(reasoning),
+        "thinking_chars": len(reasoning),
+        "eval_count": usage.get("completion_tokens"),
+        "prompt_eval_count": usage.get("prompt_tokens"),
+        "total_s": round(elapsed, 3),
+        "prompt_eval_s": round(float(timings["prompt_ms"]) / 1000.0, 3) if timings.get("prompt_ms") is not None else None,
+        "eval_s": round(float(timings["predicted_ms"]) / 1000.0, 3) if timings.get("predicted_ms") is not None else None,
+        "load_s": None,
+        "ttft_s": round(float(timings["prompt_ms"]) / 1000.0, 3) if timings.get("prompt_ms") is not None else None,
+        "out_tok_per_s": timings.get("predicted_per_second"),
+        "done_reason": choice.get("finish_reason"),
+        "streamed": False,
+        "model": data.get("model") or model_name,
+        "backend": "openai",
+        "think_requested": think_val,
+        "json_retry": False,
+    }
+    return content, stats
+
+
 def ask_model(messages, stream=None, on_response_delta=None, live_print=None, think=None, num_predict=None):
     """
     Call Ollama native /api/chat.
@@ -253,6 +319,10 @@ def ask_model(messages, stream=None, on_response_delta=None, live_print=None, th
     or pushed via on_response_delta (thread-safe; no function attributes).
     """
     think_val = _normalize_think(THINK if think is None else think)
+    # OpenAI/Strata path (sim uses non-stream)
+    if _inference_backend() in ("openai", "strata") and not (stream if stream is not None else STREAM):
+        return _ask_model_openai(messages, think_val=think_val, num_predict=num_predict)
+
     use_stream = STREAM if stream is None else bool(stream)
     if on_response_delta is not None:
         use_stream = True

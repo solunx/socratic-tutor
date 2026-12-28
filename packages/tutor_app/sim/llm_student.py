@@ -140,39 +140,75 @@ Rules:
 """
 
 
+def _backend() -> str:
+    return (os.environ.get("TUTOR_BACKEND") or os.environ.get("LLM_BACKEND") or "ollama").strip().lower()
+
+
+def _api_base() -> str:
+    raw = (os.environ.get("TUTOR_API_BASE") or os.environ.get("OPENAI_BASE_URL") or "").strip().rstrip("/")
+    if raw:
+        return raw
+    if _backend() in ("openai", "strata"):
+        return "http://127.0.0.1:8081/v1"
+    return _ollama_host() + "/v1"
+
+
 def _llm_reply(prompt: str) -> str | None:
-    body = {
-        "model": _model(),
-        "messages": [
-            {
-                "role": "system",
-                "content": "You only output the learner's next chat message. No preamble.",
-            },
-            {"role": "user", "content": prompt},
-        ],
-        "stream": False,
-        "think": False,
-        "options": {"temperature": 0.4, "num_predict": 120},
-    }
+    """One learner utterance via Ollama (/api/chat) or Strata/OpenAI (/v1/chat/completions)."""
+    messages = [
+        {
+            "role": "system",
+            "content": "You only output the learner's next chat message. No preamble.",
+        },
+        {"role": "user", "content": prompt},
+    ]
     try:
-        req = urllib.request.Request(
-            _ollama_host() + "/api/chat",
-            data=json.dumps(body).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=90) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        msg = data.get("message") or {}
-        text = (msg.get("content") or "").strip()
-        # never use thinking for student voice
+        if _backend() in ("openai", "strata"):
+            body = {
+                "model": _model(),
+                "messages": messages,
+                "temperature": 0.4,
+                "max_tokens": 120,
+                "stream": False,
+                "reasoning_effort": "none",
+                "chat_template_kwargs": {"enable_thinking": False},
+            }
+            req = urllib.request.Request(
+                _api_base() + "/chat/completions",
+                data=json.dumps(body).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=180) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            choice = (data.get("choices") or [{}])[0]
+            msg = choice.get("message") or {}
+            text = (msg.get("content") or "").strip()
+            # never use reasoning_content as student voice
+        else:
+            body = {
+                "model": _model(),
+                "messages": messages,
+                "stream": False,
+                "think": False,
+                "options": {"temperature": 0.4, "num_predict": 120},
+            }
+            req = urllib.request.Request(
+                _ollama_host() + "/api/chat",
+                data=json.dumps(body).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=90) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            msg = data.get("message") or {}
+            text = (msg.get("content") or "").strip()
         if not text:
             return None
-        # strip accidental labels
         text = re.sub(r"^(Learner|Student|Leerling)\s*:\s*", "", text, flags=re.I)
         return text.strip()[:500] or None
     except Exception as ex:
-        logger.warning("llm_student: Ollama failed (%s)", ex)
+        logger.warning("llm_student: LLM failed (%s)", ex)
         return None
 
 
